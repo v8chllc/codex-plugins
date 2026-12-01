@@ -60,7 +60,7 @@ release_steps:
     plugins/<name>/.codex-plugin/plugin.json and the literal version in
     tests/test_codex_marketplace.py in the same pull request
 prohibited_actions:
-  - never move private vault content into this public repository
+  - never move private vault content into this public repository without an explicit sponsor publication request
   - never merge; the sponsor merges
 synchronized_with: v8chllc/claude-plugins
 ```

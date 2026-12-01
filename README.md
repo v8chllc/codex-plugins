@@ -38,8 +38,8 @@ caller's model when delegation cannot run.
 
 ## Workflow Skills
 
-The `v8ch` plugin includes `consensus-review`, `post-merge-review`, `remember`
-and `recommend`, plus these delivery workflows:
+The `v8ch` plugin includes `consensus-review`, `post-merge-review`, `remember`,
+`recommend` and `spec`, plus these delivery workflows:
 
 - `chore-orchestrate` — mechanically checkable chores.
 - `change-set-orchestrate` — changes to existing behavior.
