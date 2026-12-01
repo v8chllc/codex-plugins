@@ -40,7 +40,7 @@ def test_marketplace_points_to_valid_plugin_manifest() -> None:
 
     manifest = load_json(plugin_root / ".codex-plugin/plugin.json")
     assert manifest["name"] == entry["name"]
-    assert manifest["version"] == "2.0.22"
+    assert manifest["version"] == "2.0.23"
     assert manifest["description"]
 
 
@@ -88,6 +88,7 @@ def test_all_plugin_skills_have_metadata() -> None:
         "post-merge-review",
         "recommend",
         "remember",
+        "spec",
     }
 
     for skill_file in skill_files:
