@@ -44,6 +44,7 @@ The `v8ch` plugin includes `consensus-review`, `post-merge-review`, `remember`,
 - `chore-orchestrate` — mechanically checkable chores.
 - `change-set-orchestrate` — changes to existing behavior.
 - `feature-orchestrate` — added behavior across participating repositories.
+- `spike-orchestrate` — independently checked findings before specification.
 - `agent-tooling-review` — skills, agents and tooling review.
 - `supervise` — supervision of another agent’s orchestrated run.
 

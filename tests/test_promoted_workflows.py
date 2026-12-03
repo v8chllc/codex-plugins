@@ -14,6 +14,7 @@ SKILLS = (
     "chore-orchestrate",
     "feature-orchestrate",
     "supervise",
+    "spike-orchestrate",
 )
 CONTRACTS = (
     "agent-tooling-review-loop.md",
@@ -41,10 +42,12 @@ def test_shared_contracts_have_one_plugin_home() -> None:
         assert not list((PLUGIN / "skills").rglob(name))
 
 
-@pytest.mark.parametrize("workflow", ("change-set", "chore", "feature"))
+@pytest.mark.parametrize("workflow", ("change-set", "chore", "feature", "spike"))
 def test_orchestrators_bundle_role_prompt_assets(workflow: str) -> None:
     roles = (
-        ("build", "check", "review")
+        ("explore", "check")
+        if workflow == "spike"
+        else ("build", "check", "review")
         if workflow == "chore"
         else ("build", "plan", "review", "verify")
     )
