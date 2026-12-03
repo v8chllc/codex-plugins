@@ -35,7 +35,7 @@ SEEDED_EDGE_LABELS = (
     "Data safety, migration, or rollback risk:",
 )
 
-ROUTES = ("feature", "change-set", "chore")
+ROUTES = ("feature", "change-set", "chore", "spike")
 
 
 def _read(name: str) -> str:
@@ -153,6 +153,37 @@ def test_skill_documents_clarify_step_before_quality_gate_and_save() -> None:
     )
     for guidance in required_guidance:
         assert guidance in normalized_skill
+
+
+def test_hidden_complexity_check_precedes_generation() -> None:
+    skill = _read("SKILL.md")
+    check = skill.index("### Hidden-complexity check")
+    generate = skill.index("### Step 1: Generate the spec")
+    assert skill.index("### Trigger") < check < generate
+    section = skill[check:generate]
+    indicators = section.split("An indicator that applies", 1)[0]
+    assert re.findall(r"^\| `([a-z-]+)` \|", indicators, flags=re.M) == [
+        "moved-base",
+        "several-writers",
+        "aggregated-or-unknown",
+        "major-upgrade",
+        "baseline-gates",
+    ]
+    assert "An indicator that applies is a spike by default." in section
+    assert skill.count("PLANNING ONLY") == 1
+    assert "even in a scratch copy" in skill
+
+
+def test_spike_is_in_route_lists_and_guidelines() -> None:
+    raw = _read("SKILL.md")
+    skill = " ".join(raw.split())
+    assert "**Spike**:" in _section(raw, "## Route Guidelines")
+    assert not re.search(
+        r"Feature \| Change-set \| Chore[]>]|"
+        r"`Feature`, `Change-set`, or `Chore`|"
+        r"\*\*Feature\*\*, \*\*Change-set\*\*, or \*\*Chore\*\*",
+        skill,
+    )
 
 
 def test_skill_documents_revision_field_rules() -> None:
@@ -283,6 +314,13 @@ def test_route_templates_are_exact_and_old_template_is_absent() -> None:
             "Implementation Guidance",
             "Open Questions",
         ),
+        "spike": (
+            "Summary",
+            "Source and Evidence",
+            "Scope",
+            "Questions",
+            "Open Questions",
+        ),
     }
     legacy_name = "template" + ".md"
     assert not (SPEC_ROOT / legacy_name).exists()
@@ -291,9 +329,16 @@ def test_route_templates_are_exact_and_old_template_is_absent() -> None:
         text = _read(f"{route}.md")
         assert tuple(re.findall(r"^## (.+)$", text, flags=re.M)) == headings
         assert "### Out of Scope" in text
-        assert "command: `<command that checks it>`" in _section(
-            text, "## Regression Guards"
-        )
+        if route == "spike":
+            assert "Q-1:" in text
+            for field in ("indicator:", "informs:", "probe:"):
+                assert field in _section(text, "## Questions")
+            assert "## Acceptance Criteria" not in text
+            assert "## Regression Guards" not in text
+        else:
+            assert "command: `<command that checks it>`" in _section(
+                text, "## Regression Guards"
+            )
 
 
 def test_open_questions_are_final_and_gate_ready() -> None:
@@ -324,7 +369,7 @@ def test_chore_guidance_holds_settled_design() -> None:
         assert label in guidance
 
 
-@pytest.mark.parametrize("route", ROUTES)
+@pytest.mark.parametrize("route", ("feature", "change-set", "chore"))
 def test_route_criteria_have_numbered_inline_classifications(route: str) -> None:
     template = _read(f"{route}.md")
     criteria = _section(template, "## Acceptance Criteria")
