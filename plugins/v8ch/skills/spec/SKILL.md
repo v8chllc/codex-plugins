@@ -1,6 +1,6 @@
 ---
 name: spec
-description: "Interactive planning skill: route a feature, change-set, or chore outline, then save to a .spec file and optionally create a tracking item"
+description: "Interactive planning skill: route a feature, change-set, chore, or spike outline, then save to a .spec file and optionally create a tracking item"
 ---
 # Spec Planning Skill
 
@@ -12,7 +12,7 @@ This skill supports two entry paths and one save phase:
 2. **Capture-existing-plan mode** — convert a previously discussed outline or plan into a saved spec
 3. **Save phase** — triggered by the user; generate one spec per target repository, verify any shared contract, and offer to create tracking items
 
-**CRITICAL**: You are PLANNING ONLY. Never implement code changes during this skill.
+**CRITICAL**: You are PLANNING ONLY. Never change code, install or upgrade anything, or run a trial during this skill, even in a scratch copy. A question that needs running code goes to a Spike item.
 
 ---
 
@@ -42,11 +42,11 @@ In Capture-existing-plan mode:
 ### On initial invocation (`$spec <text>`)
 
 1. Read `@AGENTS.md` and `@README.md` silently for project context. Carry forward only details relevant to the described work.
-2. Route the item from its criteria as **Feature**, **Change-set**, or **Chore** (see guidelines below).
+2. Route the item from its criteria as **Feature**, **Change-set**, **Chore**, or **Spike** (see guidelines below).
 3. Output a concise numbered outline — nothing else:
 
 ```
-[Feature | Change-set | Chore]: <Short title>
+[Feature | Change-set | Chore | Spike]: <Short title>
 
 1. <Outcome, scope area, or implementation slice>
    - <Acceptance boundary, constraint, affected surface, evidence, or open question>
@@ -62,6 +62,7 @@ Aim for 4–7 top-level items. Each top-level item should name one outcome, scop
 - **Feature outlines** should cover user-visible behavior, explicit non-goals, key acceptance boundaries, likely affected surfaces, and validation evidence.
 - **Change-set outlines** should cover the existing behavior, the requested correction or refinement, affected scope, and existing tests or journeys that the change supersedes. For a bug fix, include its reproduction path.
 - **Chore outlines** should cover the maintenance objective, current pain or risk, target end state, compatibility/rollback constraints, and validation evidence.
+- **Spike outlines** should cover the approved questions, the decisions they inform, probe kinds, and explicit non-goals.
 
 ### On every follow-up prompt (until save trigger)
 
@@ -84,6 +85,55 @@ Activate this phase when the user says something like:
 - "turn the discussion above into a spec"
 - or any clear intent to produce the final document
 
+### Hidden-complexity check
+
+Run this check in both entry modes once the outline's scope is stable, and always before Step 1. Skip it only for a Spike spec. It does not reopen planning or count against the Step 2 question limit.
+
+Check every indicator below. Add any other you find as `other-<short-name>`.
+
+| Indicator | Applies when |
+| --- | --- |
+| `moved-base` | Work is ported, extracted or merged onto a base that has changed since the work was written |
+| `several-writers` | A field or record the work changes is written by more than one code path |
+| `aggregated-or-unknown` | A new value is summed, averaged or otherwise aggregated, or can be unknown |
+| `major-upgrade` | A dependency or framework moves to a new major version, or is replaced |
+| `baseline-gates` | No recorded run of the repository's quality commands on its default branch can be cited |
+
+An indicator that applies is a spike by default. Give each one exactly one disposition:
+
+- `spike`: write a question that names the spec decision it informs.
+- `settled`: list every writer or aggregation site as `path:line`, with the search that found them. A summary is not enough. `moved-base`, `major-upgrade` and `baseline-gates` can never be `settled`, because reading does not show what happens when the code runs.
+- `not applicable`: give the reason, citing what you read.
+- `waived`: only the sponsor waives an indicator. Record the sponsor's reason.
+- `probed`: cite the findings of a finished spike.
+
+Show the sponsor every indicator with its disposition and its citation, reason or question in one plain-text message. Wait for the reply. The sponsor approves or declines each spike; a declined spike becomes `waived`.
+
+Record each disposition as one line, `Indicator <name>: <disposition> — <text>`, in this place:
+
+| Disposition | Place in the spec |
+| --- | --- |
+| `spike` | `## Open Questions`, naming the Spike item or its spec path; this keeps the item out of Ready |
+| `settled`, `not applicable` | `Codebase findings:` |
+| `waived` | `Assumptions:` |
+| `probed` | `Artifacts:`, with the findings URL; the sponsor's resulting choices go under `Decisions:` |
+
+When the sponsor approves a spike, save the planned spec as a draft and save one Spike spec holding all approved questions. If tracking items are created for both, record the planned item as blocked by the Spike item with `gh issue edit <planned item> --add-blocked-by <Spike item>`.
+
+When revising a spec after its spike, replace each `spike` line with a `probed` line, then update scope, criteria and guards from the findings. On any other revision, recheck the indicators the revision affects, and add the record if the spec has none.
+
+### Spike route
+
+A **Spike** answers questions that a later spec depends on. Its deliverable is knowledge, not code. Use this route only for questions approved in the hidden-complexity check or when the sponsor asks for a spike directly.
+
+- Use `@spike.md` with `type: Spike` and the title prefix `Spike:`.
+- Write one Spike spec even when its probes span repositories. It is never a spec set and has no contract region.
+- Questions replace acceptance criteria. The rules and gate checks for acceptance criteria, Regression Guards, evidence statements and evidence plans do not apply.
+- Number questions `Q-1`, `Q-2` and so on. Each names its indicator (or `direct request`), the spec decision it informs, and its probe kind: `trial port`, `trial change`, `data probe` or `baseline gate run`.
+- A question may ask for options and tradeoffs. It does not need an answer a command can decide.
+- Findings follow `@references/spike-findings.md`.
+- A Spike item is Ready when every question names those three things and `## Open Questions` reads `None`.
+
 ### Step 1: Generate the spec
 
 Using the current outline as the source of truth, first determine whether the work
@@ -101,7 +151,7 @@ must interoperate or remain in lockstep.
   outline using the template selected by the route, with one document targeted to each repository. Keep
   repository-specific implementation guidance outside the contract region.
 
-Choose exactly one route from the criteria before writing any spec. Work that
+Use the Spike route above for knowledge questions. For other work, choose exactly one route from the criteria before writing any spec. Work that
 adds behavior is a **Feature**; work that changes or corrects existing behavior
 is a **Change-set**. Settled maintenance is a **Chore** only when every criterion
 is mechanically checkable and a command decides it. Work that both adds and
@@ -111,7 +161,7 @@ that is effectively new behavior is the sponsor's decision at spec time.
 An item with a sponsor-judged criterion is a Feature or Change-set, never a
 Chore. Route from the underlying behavior, even when its final presentation or
 wording needs the sponsor's judgement.
-Select `@feature.md`, `@change-set.md`, or `@chore.md` for that route. The
+Select `@feature.md`, `@change-set.md`, `@chore.md`, or `@spike.md` for that route. The
 route is both the frontmatter `type` and the title prefix. Do not combine
 route templates or add optional sections to them. A confirmed spec set adds
 only the required `## Contract (normative)` section described below.
@@ -123,7 +173,7 @@ Apply these content rules to every generated spec:
   both delimiters with no leading or trailing whitespace, followed by exactly one
   blank line and then the document title. The block contains exactly these nine
   keys, always present, always in this order:
-  1. `type` — `Feature`, `Change-set`, or `Chore`, capitalized exactly and matching the
+  1. `type` — `Feature`, `Change-set`, `Chore`, or `Spike`, capitalized exactly and matching the
      type word in the title
   2. `status` — `draft`, `revised`, or `superseded`, lowercase
   3. `version` — an integer `1` or greater
@@ -164,6 +214,7 @@ Apply these content rules to every generated spec:
   - Feature: users/personas, user story, behavior, UX/API/data states
   - Change-set: existing behavior, requested change, affected areas, and tests or journeys that cover the old behavior; for a bug fix, include the symptom, reproduction, expected and actual behavior
   - Chore: category, current state, desired end state, risk if deferred, compatibility constraints
+  - Spike: questions, their indicators, the decisions they inform, and probe kinds
 - **Acceptance criteria**: clear, concise, testable outcomes that can fail before the change; prefer Given/When/Then when it reduces ambiguity. Number every criterion in the issue `AC-n` in sequence, and mark it inline `AC-n (new):` or `AC-n (changed):` for every route. A criterion that depends on a state the user reaches through an operation must state that real path, including the state and operation. A canonical fixture may count as the real path when built by the real operation or tied to its output by a passing conformance test beside the fixture; a stored snapshot without that test does not count. The fixture is optional; a journey step may be simpler. Every criterion must be satisfiable by changes in the spec's own repository before merge. Put an outcome that needs another repository's change in that repository's work item. Do not make updating planning records after merge an acceptance criterion. Make a sponsor decision, governing-document rule, or configuration value a criterion only when it is an outcome to verify. When the work retires a feature, file, or command, include a criterion checking for remaining references by the feature's general vocabulary (for example, "installer"), not only its file or symbol names. When a criterion requires a new mechanism (a section, field, row or rule), pin its exact shape and the phrases a check can find, so a command can decide it and a builder has nothing open to elaborate. Leave out open-ended requirements, for example recording with available evidence. Pin only what a check needs: do not design properties that follow from the definition, or choices an approved decision already settles.
 - **Sponsor-judged criteria (Feature and Change-set only)**: when an outcome can
   only be judged by the sponsor, end the criterion with
@@ -177,7 +228,7 @@ Apply these content rules to every generated spec:
   `pending_sponsor`, never `pass`. The workflow proceeds with pending rows;
   the sponsor judges them at pre-merge review outside the workflow. A verdict
   is not a regression test, so the paired criterion is the lasting guard.
-- **Regression guards**: put baseline-true behavior that must remain true under `## Regression Guards` directly after `## Acceptance Criteria`. Every guard names the command that decides it. Keep the section even when there are no guards, and write `None` in that case.
+- **Regression guards**: put baseline-true behavior that must remain true under `## Regression Guards` directly after `## Acceptance Criteria`. Every guard names the command that decides it. Keep the section for delivery routes even when there are no guards, and write `None` in that case. Spike omits this section.
 - **Chore implementation guidance**: record the settled approach, likely areas touched, and constraints the change must keep in `## Implementation Guidance` before `## Open Questions`.
 - **Feature evidence plan**: group every criterion by its `AC-n` identifier and state each group's kind of check: rendering test or journey, automated test, assertion or search, or inspection. Name the kind of check, not its test design.
 - **Sponsor-judged evidence**: in a Feature evidence plan, identify the paired
@@ -277,6 +328,8 @@ either satisfied or converted — never silently skipped:
    every `(changed)` criterion or reads `None`. For Chore, each criterion has
    a deciding command.
 
+7. Every indicator in the hidden-complexity check has one recorded disposition in its required place. For a Spike spec, check instead that every `Q-n` names its indicator or `direct request`, its decision and its probe kind.
+
 A check that cannot be satisfied from available information is converted into an
 `Assumptions:` bullet or an `## Open Questions` entry when it is an unresolved
 material decision, and the save proceeds. The
@@ -370,6 +423,8 @@ complete the set manually. Do not silently retry.
 **Change-set**: Criteria change or correct existing behavior, including bug fixes, refinements, and behavior-changing tech debt work.
 
 **Chore**: Settled maintenance such as dependency, documentation, build, or style work whose every criterion is decided by a command.
+
+**Spike**: Approved questions whose knowledge deliverable informs a later spec or decision; use `@spike.md`.
 
 ---
 
