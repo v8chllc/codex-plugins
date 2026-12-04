@@ -443,3 +443,19 @@ def test_legacy_codex_subdirectory_is_ignored(tmp_path: Path) -> None:
 
     assert result.returncode == 0
     assert json.loads(result.stdout)["issues"] == []
+
+
+def test_validation_preserves_existing_steering_file(tmp_path: Path) -> None:
+    write_valid_memory(tmp_path)
+    steering = tmp_path / "AGENTS.md"
+    original = b"# Steering\r\n\r\n## Project rules\r\n\r\nKeep local guidance.\r\n"
+    steering.write_bytes(original)
+
+    result = run_validate(tmp_path, "--toolchain", "codex", "--json")
+
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "pass"
+    assert payload["issues"] == []
+    assert steering.read_bytes() == original
