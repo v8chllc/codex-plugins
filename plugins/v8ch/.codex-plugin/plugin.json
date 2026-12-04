@@ -1,6 +1,6 @@
 {
   "name": "v8ch",
-  "version": "2.0.31",
+  "version": "2.0.32",
   "description": "Reusable Codex CLI workflows for code review, project memory, and orchestrated delivery.",
   "author": {
     "name": "V8CH LLC",
