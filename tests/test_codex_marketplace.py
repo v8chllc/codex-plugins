@@ -40,7 +40,7 @@ def test_marketplace_points_to_valid_plugin_manifest() -> None:
 
     manifest = load_json(plugin_root / ".codex-plugin/plugin.json")
     assert manifest["name"] == entry["name"]
-    assert manifest["version"] == "2.0.28"
+    assert manifest["version"] == "2.0.29"
     assert manifest["description"]
 
 
@@ -152,5 +152,8 @@ def test_both_memory_skills_resolve_shared_validator_from_own_catalog_path() -> 
         assert (
             skill_path.parent.parent.parent / "memory/scripts/validate_memory.py"
         ).is_file()
+    remember = (plugin_root / "skills/remember/SKILL.md").read_text(encoding="utf-8")
+    assert "resolved `memory/scripts/memory_sync.py`" in remember
+    assert (plugin_root / "memory/scripts/memory_sync.py").is_file()
     recommend = (plugin_root / "skills/recommend/SKILL.md").read_text(encoding="utf-8")
     assert "../remember/" not in recommend
