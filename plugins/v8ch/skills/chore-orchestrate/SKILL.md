@@ -26,7 +26,7 @@ At resolve, reject `review_capability: coderabbit` with `DEPENDENCY_MISSING` bef
 
 - A sponsor-created run issue in the resolved coordination repository, with repository issues as sub-issues where tracking is required. Its acceptance criteria and the sub-issues are the plan. Use `workflows/contracts/run-state.md` and its chore overlay `references/chore-run-state.md`.
 - Resolve each profile field from the repository profile, then the workspace named child block, then the workspace default child block, then `workflows/contracts/repository-profile.md` field defaults. Record each field's source and the baseline commit. Read the default branch, local changes, repository instructions, and current issue text before creating a branch.
-- `git` and authenticated `gh`; writable clean checkouts on their default branches, or the continued clean branch for a declared corrective run. Check review capability at resolve, before a branch: Codex `consensus-review` version 2.0.6 or later. A missing capability stops `DEPENDENCY_MISSING`. Under `agent-tooling-review`, require the loaded skill with orchestrated-mode support and its bundled poster/recovery helper; its absence stops `DEPENDENCY_MISSING`.
+- `git` and authenticated `gh`; writable clean checkouts on their default branches, or the continued clean branch for a declared corrective run. Check review capability at resolve, before a branch: Codex `consensus-review`. A missing capability stops `DEPENDENCY_MISSING`. Under `agent-tooling-review`, require the loaded skill with orchestrated-mode support and its bundled poster/recovery helper; its absence stops `DEPENDENCY_MISSING`.
 
 ## Constraints and authority
 
