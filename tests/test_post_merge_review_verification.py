@@ -207,9 +207,10 @@ def test_procedure_binds_real_checks_and_separate_outcomes() -> None:
         "diagnostic command's exit 0",
         '"signal":"VERIFICATION_COMPLETE"',
         "`passed`, `failed` or `incomplete`",
-        "Do not silently install",
-        "Explicitly authorized reuse",
-        "reset databases",
+        "prepares it without asking",
+        "If `git status --porcelain` is not empty at the start, "
+        "stop and name the files",
+        "reset or restore local databases",
         "returns the gap in chat without writing a report",
     ):
         assert required in skill

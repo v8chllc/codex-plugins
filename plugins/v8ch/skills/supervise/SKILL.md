@@ -24,7 +24,7 @@ nothing independent to corroborate against.
 
 ## Authority
 
-Read anything. Run read-only commands: `git status`, `git log`, `git diff`, `gh` read subcommands, and the run's own quality commands where they change nothing. Write drafts and local run files only under `.prompts/`.
+Preflight may use the sandbox before kickoff; once the manager runs, leave its checkouts alone. Read anything. Run read-only commands: `git status`, `git log`, `git diff`, `gh` read subcommands, and the run's own quality commands where they change nothing. Write drafts and local run files only under `.prompts/`.
 
 Never edit a repository file under the run, commit, push or merge. Never comment on an issue or pull request except for the signed authorization and sponsor-decision entries below. Never reply to the manager except through a sponsor-approved relay or the authenticated parent-agent authorization-URL handoff below. Before kickoff, create a missing run issue or required repository sub-issue only when the sponsor directs it; their Priority and board placement remain sponsor decisions.
 

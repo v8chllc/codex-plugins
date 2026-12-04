@@ -40,10 +40,9 @@ def test_every_fresh_role_receives_post_merge_authority_context() -> None:
         "Append this invocation context to every role and synthesizer prompt, "
         "including retries",
         "Actual repository root, merge SHA, external run directory",
-        "caller-prepared dependencies/check environment with any reuse limits",
-        "No installation, dependency bootstrapping, fetching, ref switching",
-        "checkout repair, database reset or backup restoration",
-        "Leave unprepared or unsafe checks unrun and name gaps without claiming a pass",
+        "dependencies/check environment the invoking agent prepared",
+        "Do not install, fetch, switch commits or reset databases.",
+        "The reviewers share one checkout, and the invoking agent has prepared it.",
         "Temporary files only in that directory with role-prefixed names",
         "no source, environment, ignore-rule, input-report or private-backup changes",
     ):
