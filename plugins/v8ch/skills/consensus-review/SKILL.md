@@ -200,6 +200,8 @@ callers, invariants, and failure paths.
 
 ### 4. Snapshot the working tree
 
+Before each review, require an empty `git status --porcelain`. Otherwise stop and name the files. Return `ABORT` with reason `command_failed` for this stop.
+
 Before spawning any read-only role, record:
 
 ```bash

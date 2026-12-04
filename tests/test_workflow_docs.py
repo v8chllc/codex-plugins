@@ -149,7 +149,7 @@ def test_chore_stop_review_and_final_head_contract(port: str) -> None:
     ) in overlay
     assert "closing-keyword rules" in manager
     assert "full diff" in manager and "stale references" in manager
-    assert "clean detached worktree" in manager
+    assert "Sandbox section" in manager
     assert "every `AC-n` check, every regression guard" in manager
     assert "every resolved profile quality command" in check
     assert "`verification_comment`" in overlay and "`check_comment`" in overlay
@@ -2856,7 +2856,7 @@ def test_chore_check_agent_owns_final_head_proof(port: str) -> None:
     assert "No judging verifier" in manager
     assert "identifiers only" in manager + contract
     assert "reads the criteria and commands from the issues" in manager
-    assert "clean detached worktree" in manager + contract
+    assert "Sandbox section" in manager + contract
     assert "`gh pr comment --body-file`" in contract
     assert "failed post or read-back stops `BLOCKED`" in manager
     assert "manager posts no evidence" in manager
@@ -2922,7 +2922,7 @@ def test_i4_feature_freeze_verify_and_head_change(port: str) -> None:
         "one fresh" in manager
         and "independent of every builder and reviewer" in manager
     )
-    assert "clean detached" in manager and "Regression Guard commands" in manager
+    assert "Sandbox section" in manager and "Regression Guard commands" in manager
     assert "Compare every live head" in manager
     assert "A test-only change outside this one automatic round" in manager
     assert "product-code change returns through review" in manager
@@ -3739,26 +3739,10 @@ def preflight_rule_clauses(port: str, artifact: str) -> dict[str, tuple[str, ...
                         "a checkout not clean at that head is itself a failed check",
                         "fails at the baseline for its own reason",
                         "not because it matches nothing",
-                        (
-                            "a separate, already-existing clean checkout of the same "
-                            "repository at the default branch head"
-                        ),
-                        (
-                            "Resolve that checkout read-only with `git worktree list "
-                            "--porcelain`"
-                        ),
-                        (
-                            "Keep the continued checkout clean on its continued branch "
-                            "at the earlier snapshot's head, unchanged"
-                        ),
-                        (
-                            "If no such baseline checkout exists, report this baseline "
-                            "check as failed with that reason"
-                        ),
-                        (
-                            "never create a checkout, switch a branch or modify either "
-                            "checkout during preflight"
-                        ),
+                        "in the repository's own checkout under the Sandbox section",
+                        "then check out the continued branch at the "
+                        "earlier snapshot's head",
+                        "No second checkout is required",
                         "does not replace the corrective run's merge-base baseline",
                     ),
                 }
@@ -3991,71 +3975,43 @@ def test_preflight_restart_archives_outputs_without_overwriting(
 
 @pytest.mark.parametrize("port", PREFLIGHT_PORTS)
 @pytest.mark.parametrize("workflow", ("chore", "change-set"))
-def test_preflight_corrective_baseline_uses_existing_checkout_read_only(
+def test_preflight_corrective_baseline_uses_one_checkout(
     port: str, workflow: str, tmp_path: Path
 ) -> None:
     skill = read(WORKSPACE_ROOT / port / f"skills/{workflow}-orchestrate/SKILL.md")
-    readiness = skill.split("1. **Readiness.**", 1)[1].split("2. **Resolve.**", 1)[0]
     contract = read(
         WORKSPACE_ROOT
         / port
         / f"skills/{workflow}-orchestrate/workflows/contracts/run-state.md"
     )
     assert (
-        "Each repository's checkout is on the continued branch at that head, clean"
-        in contract
-    )
+        "The run checks out the continued branch at that head in each "
+        "repository's checkout, which must be clean"
+    ) in contract
     assert_preflight_rule(skill, port, f"{workflow}-orchestrate/SKILL.md", "AC-9")
-    listing = re.search(r"Resolve that checkout read-only with `([^`]+)`", readiness)
-    status = re.search(r"clean status with `([^`]+)`", readiness)
-    assert listing and status
 
-    baseline_checkout = tmp_path / "baseline"
-    continued_checkout = tmp_path / "continued"
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
 
-    def git(*args: str, cwd: Path = baseline_checkout) -> str:
-        return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
-
-    baseline_checkout.mkdir()
     git("init", "-b", "main")
     git("config", "user.name", "Workflow Test")
     git("config", "user.email", "workflow-test@example.invalid")
-    (baseline_checkout / "criterion.txt").write_text("baseline")
+    (tmp_path / "criterion.txt").write_text("baseline")
     git("add", "criterion.txt")
     git("commit", "-m", "baseline")
     default_head = git("rev-parse", "main")
-    git("worktree", "add", "-b", "continued", str(continued_checkout))
-    (continued_checkout / "criterion.txt").write_text("implemented")
-    git("add", "criterion.txt", cwd=continued_checkout)
-    git("commit", "-m", "continued head", cwd=continued_checkout)
-    continued_head = git("rev-parse", "HEAD", cwd=continued_checkout)
-    assert continued_head != default_head
-    refs_before = git("show-ref")
-    before_listing = git("worktree", "list", "--porcelain")
-
-    # Execute the documented discovery/status commands from the continued
-    # checkout, select the default-head worktree, and run a criterion there.
-    # Every operation after fixture setup is read-only; the continued HEAD and
-    # content stay distinct from baseline throughout.
-    discovered = subprocess.check_output(
-        listing.group(1).split(), cwd=continued_checkout, text=True
-    )
-    candidates = [
-        Path(block.splitlines()[0].removeprefix("worktree "))
-        for block in discovered.strip().split("\n\n")
-        if f"HEAD {default_head}\n" in block + "\n"
-    ]
-    assert candidates == [baseline_checkout.resolve()]
-    assert subprocess.check_output(status.group(1).split(), cwd=candidates[0]) == b""
+    git("switch", "-c", "continued")
+    (tmp_path / "criterion.txt").write_text("implemented")
+    git("commit", "-am", "continued head")
+    continued_head = git("rev-parse", "HEAD")
+    git("checkout", "--detach", default_head)
     criterion = ["git", "grep", "-q", "implemented", "--", "criterion.txt"]
-    assert subprocess.run(criterion, cwd=candidates[0]).returncode == 1
-    assert subprocess.run(criterion, cwd=continued_checkout).returncode == 0
-    assert git("rev-parse", "HEAD", cwd=continued_checkout) == continued_head
-    assert git("branch", "--show-current", cwd=continued_checkout) == "continued"
-    assert git("status", "--porcelain", cwd=continued_checkout) == ""
+    assert subprocess.run(criterion, cwd=tmp_path).returncode == 1
+    git("checkout", "continued")
+    assert subprocess.run(criterion, cwd=tmp_path).returncode == 0
+    assert git("rev-parse", "HEAD") == continued_head
     assert git("status", "--porcelain") == ""
-    assert git("show-ref") == refs_before
-    assert git("worktree", "list", "--porcelain") == before_listing
+    assert len(git("worktree", "list", "--porcelain").split("worktree ")) == 2
 
 
 # PI-1: the promotion candidates state their integrations and stay self-contained.
@@ -4129,7 +4085,7 @@ def test_promotion_candidates_have_no_project_specific_pointers() -> None:
 
 
 @pytest.mark.parametrize("port", ["."])
-@pytest.mark.parametrize("skill", (*PROMOTION_SKILLS, "supervise"))
+@pytest.mark.parametrize("skill", (*PROMOTION_SKILLS, "supervise", "spike-orchestrate"))
 def test_promotion_requirements_state_sandbox_only_use(port: str, skill: str) -> None:
     readme = read(WORKSPACE_ROOT / port / "skills" / skill / "README.md")
     requirements = readme.split("## Requirements\n", 1)[1].split("\n## ", 1)[0]
@@ -4300,3 +4256,97 @@ def test_codex_supervisor_distinguishes_reports_from_planning_artifacts() -> Non
         "and active planning artifacts",
     ):
         assert_rule_sentence(authority, sentence)
+
+
+# Sandbox checks bind the shared operational contract and every role that executes
+# committed code, rather than only the orchestrators' entry documents.
+def test_sandbox_contract_and_role_references() -> None:
+    state = read(RUN_STATE)
+    sandbox = state.split("## Sandbox\n", 1)[1].split("## Run scratch directory", 1)[0]
+    for clause in (
+        "Every role may use all of it without asking",
+        "whichever repository it belongs to",
+        "Each repository has one writer",
+        "While roles share a checkout at the same time",
+        "none of them switches commits, installs dependencies or resets a database",
+        "A run needs an empty `git status --porcelain`",
+        "Changes the run made itself never stop it",
+        "No role returns a branch, dependencies or a database to an earlier state",
+        "starts on the branch, not detached",
+        "checks out the exact commit, detached, in the repository's own checkout",
+        "before and after its checks",
+        "places the committed test files in the checkout, runs them and discards them",
+        "Record a check as unable to run only after that setup "
+        "was tried in the sandbox",
+        "only to break code on purpose, to use two commits at the same time",
+        "Record the reason with the result",
+    ):
+        assert clause in sandbox
+    assert re.findall(r"^- \*\*(.+?)\.\*\*", sandbox, re.M) == [
+        "Limits",
+        "Clean start",
+        "Nothing is put back",
+        "Checks",
+        "Setup first",
+        "Isolated worktrees",
+    ]
+    for relative in (
+        "change-set-orchestrate/SKILL.md",
+        "feature-orchestrate/SKILL.md",
+        "chore-orchestrate/SKILL.md",
+        "spike-orchestrate/SKILL.md",
+        "change-set-orchestrate/agents/verify-agent.md",
+        "feature-orchestrate/agents/verify-agent.md",
+        "chore-orchestrate/agents/check-agent.md",
+        "spike-orchestrate/agents/check-agent.md",
+        "feature-orchestrate/references/verification.md",
+        "feature-orchestrate/references/multi-repository.md",
+        "chore-orchestrate/references/final-head-check.md",
+    ):
+        assert "Sandbox section" in read(WORKSPACE_ROOT / "skills" / relative)
+
+
+def test_sandbox_authority_and_startup_boundaries() -> None:
+    skills = WORKSPACE_ROOT / "skills"
+    kickoff = " ".join(read(skills / "supervise/templates/kickoff.md").split())
+    assert "use the sandbox in full" in kickoff
+    assert "whichever repository they belong to" in kickoff
+    assert (
+        "Never commit, push, or open a pull request in a repository outside" in kickoff
+    )
+    assert "branch does not matter" in kickoff
+    for skill in ("consensus-review", "agent-tooling-review"):
+        text = " ".join(read(skills / skill / "SKILL.md").split())
+        assert (
+            "Before each review, require an empty `git status --porcelain`. "
+            "Otherwise stop and name the files."
+        ) in text
+    assert "reason `command_failed`" in read(skills / "consensus-review/SKILL.md")
+    for path in WORKSPACE_ROOT.rglob("*.md"):
+        text = " ".join(read(path).split())
+        assert not re.search(
+            r"read or write secrets|bulk-data or scheduled-job"
+            r"|touch (any|another) repository"
+            r"|clean detached (worktree|checkout)|git worktree add"
+            r"|in a detached worktree",
+            text,
+        ), rel(path)
+    for workflow in ("change-set", "feature", "chore", "spike"):
+        text = " ".join(read(skills / f"{workflow}-orchestrate/SKILL.md").split())
+        assert (
+            "read secrets from outside the sandbox, publish any secret, or run any "
+            "tool, bulk-data command or scheduled job against shared or production data"
+        ) in text
+    profile = read(PROFILE)
+    assert (
+        "if the pinned tool cannot run after the repository's documented setup"
+        in profile
+    )
+    spike = read(skills / "spike-orchestrate/references/spike-run-state.md")
+    assert (
+        "Leave the checkouts and the local `spike/<run_id>` branches as they are"
+        in spike
+    )
+    assert (
+        "FINDINGS_READY` requires only a passing check of the current findings" in spike
+    )
