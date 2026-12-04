@@ -4350,3 +4350,11 @@ def test_sandbox_authority_and_startup_boundaries() -> None:
     assert (
         "FINDINGS_READY` requires only a passing check of the current findings" in spike
     )
+
+
+def test_spike_has_no_restoration_or_worktree_ban() -> None:
+    for relative in ("SKILL.md", "agents/explore-agent.md"):
+        text = read(WORKSPACE_ROOT / "skills/spike-orchestrate" / relative)
+        assert "no extra exploration worktree" not in text.lower()
+        assert "after branch deletion" not in text
+        assert "before deleting any trial branch" not in text
