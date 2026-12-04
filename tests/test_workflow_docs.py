@@ -2398,9 +2398,15 @@ def test_run_state_defines_one_run_scratch_directory() -> None:
         '`mkdir -p -m 700 ".local/runs/<run_id>"`',
         "`printf '*\\n' > \".local/runs/<run_id>/.gitignore\"`",
         "so no repository reports the run's files as changes",
-        "gives the directory's absolute path to every agent and skill the run dispatches",
+        (
+            "gives the directory's absolute path to every agent and skill "
+            "the run dispatches"
+        ),
         "A resuming manager derives the same path from the `run_id`",
-        "never writes them to a checkout's tracked files, and never removes the directory",
+        (
+            "never writes them to a checkout's tracked files, "
+            "and never removes the directory"
+        ),
         "always a Git worktree or clone, never a plain copy of files",
         "tools that honor `.gitignore` skip a plain copy",
         "the `run_id` and the same starting directory",
