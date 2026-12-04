@@ -11,6 +11,7 @@ its sibling's directory.
 | `references/journal-format.md` | Daily journal marker, format, and retry dedupe |
 | `references/recording.md` | Curated add/update, procedural patch, and journal append rules |
 | `scripts/validate_memory.py` | Validation preflight and CLI report schema |
+| `scripts/memory_sync.py` | Publish allowed memory changes as a pull or merge request |
 
 An installed Codex skill resolves this directory from its own catalog-listed
 `SKILL.md`: ascend twice from the skill directory to the plugin root, then
