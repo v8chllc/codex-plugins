@@ -1360,7 +1360,7 @@ def test_p2_the_verifier_still_reads_no_coordination_record(agent: Path) -> None
     baseline. Passing `run_id` must not become a reason to read the records."""
     assert (
         "Do not read the builder's report, the plan comments, or the coordination "
-        "records." in read(agent)
+        "records" in read(agent)
     )
 
 
@@ -4358,6 +4358,188 @@ def test_spike_has_no_restoration_or_worktree_ban() -> None:
         assert "no extra exploration worktree" not in text.lower()
         assert "after branch deletion" not in text
         assert "before deleting any trial branch" not in text
+
+
+def test_corrective_verification_replaces_full_rerun_instructions() -> None:
+    """Every old instruction is removed where the new carry-forward input lives."""
+    replacements = [
+        (
+            "workflows/contracts/run-state.md",
+            ("Citing is not verification: verification checks every criterion again."),
+            ("Citing is not verification: verification still covers every criterion."),
+        ),
+        (
+            "workflows/contracts/run-state.md",
+            (
+                "because every cycle is given the current plan and verification "
+                "checks every criterion again."
+            ),
+            (
+                "because every cycle is given the current plan and verification "
+                "still covers every criterion."
+            ),
+        ),
+        (
+            "workflows/contracts/run-state.md",
+            (
+                "Verification is never carried over: check every criterion anew, "
+                "even when the head is unchanged."
+            ),
+            (
+                "Check every criterion anew, even when the head is unchanged. The "
+                "one exception is a result carried forward under the next bullet."
+            ),
+        ),
+        (
+            "workflows/contracts/verification-base.md",
+            ("never carry forward an earlier `pending_sponsor` disposition."),
+            (
+                "never carry forward an earlier `pending_sponsor` disposition "
+                "without its pair."
+            ),
+        ),
+        (
+            "skills/feature-orchestrate/SKILL.md",
+            (
+                "Its frozen head and verification are new: every criterion is "
+                "checked again."
+            ),
+            (
+                "Its frozen head is new, and verification covers every criterion "
+                "again, apart from a result carried forward for an unchanged "
+                "repository."
+            ),
+        ),
+        (
+            "skills/feature-orchestrate/SKILL.md",
+            ("plan URL, and builders' `AC-n` coverage maps."),
+            (
+                "plan URL, and builders' `AC-n` coverage maps. In a corrective run,"
+                " also give it each repository's latest result comment URL and the "
+                "baseline SHA recorded for that run."
+            ),
+        ),
+        (
+            "skills/change-set-orchestrate/SKILL.md",
+            (
+                "Pass identifiers only: the run ID, the run issue URL, the "
+                "repository, the pull request number, and the head SHA."
+            ),
+            (
+                "Pass identifiers only: the run ID, the run issue URL, the "
+                "repository, the pull request number, and the head SHA. In a "
+                "corrective run, also pass this repository's latest verification "
+                "comment URL and the baseline SHA recorded for that run."
+            ),
+        ),
+        (
+            "skills/change-set-orchestrate/agents/verify-agent.md",
+            (
+                "Identifiers only: the run ID, the run issue URL, the repository, "
+                "the pull request number, and the head SHA."
+            ),
+            (
+                "Identifiers only: the run ID, the run issue URL, the repository, "
+                "the pull request number, and the head SHA. In a corrective run, "
+                "also the repository's latest verification comment URL and the "
+                "baseline SHA recorded for that run."
+            ),
+        ),
+        (
+            "skills/change-set-orchestrate/agents/verify-agent.md",
+            ("its dispositions are never evidence about this head."),
+            (
+                "its dispositions are never evidence about this head, except in a "
+                "result carried forward under the shared run-state contract."
+            ),
+        ),
+        (
+            "skills/change-set-orchestrate/agents/verify-agent.md",
+            (
+                "Do not read the builder's report, the plan comments, or the "
+                "coordination records."
+            ),
+            (
+                "Do not read the builder's report, the plan comments, or the "
+                "coordination records, except, in a corrective run, the baseline "
+                "recorded for the run that posted the result you may carry forward."
+            ),
+        ),
+        (
+            "workflows/contracts/verification-base.md",
+            ("Run the applicable check at the current full head SHA,"),
+            (
+                "Run the applicable check at the current full head SHA, unless its "
+                "row is carried forward under the run-state contract's Corrective "
+                "run section,"
+            ),
+        ),
+    ]
+    for relative, old, new in replacements:
+        document = read(WORKSPACE_ROOT / relative)
+        assert old not in document.replace(new, ""), relative
+        assert new in document, relative
+
+
+def test_corrective_verification_carry_forward_requires_eligibility() -> None:
+    """The exact shared rule stays between review and terminal handling."""
+    rule = (
+        "- **Verification carried forward.** In a corrective `feature-"
+        "orchestrate` or `change-set-orchestrate` run, the fresh verifier "
+        "carries forward a repository's latest verification result, the one"
+        " whose URL the manager passed, when it confirms all of these at "
+        "the source: the repository's current head equals the head that "
+        "result names; its baseline equals the baseline recorded for that "
+        "result's run; its repository issue body is unchanged since that "
+        "result was posted; and that result's outcome is `pass`. The "
+        "verifier then does not rerun that repository's own criteria, "
+        "Regression Guards or quality commands. Joint criteria are always "
+        "verified anew: every criterion on the run issue, and every "
+        "criterion that names, or whose check runs against, more than one "
+        "participating repository. A sponsor-judged row is carried forward "
+        "only together with its paired criterion. A repository that misses "
+        "any condition is verified in full. The verifier still posts a new "
+        "result comment on the unchanged repository's pull request, with a "
+        "row for every criterion and, in a feature run, the current "
+        "complete frozen map. Each carried-forward row keeps its earlier "
+        "disposition and links the result whose checks actually ran. "
+        "`chore-orchestrate` carries nothing forward."
+    )
+    corrective = read(RUN_STATE).split("## Corrective run\n", 1)[1].split("\n## ", 1)[0]
+    assert rule in corrective
+    assert corrective.index("- **Review and verification.**") < corrective.index(rule)
+    assert corrective.index(rule) < corrective.index("- **Terminal.**")
+
+
+def test_corrective_verifiers_prioritize_reuse_and_attribute_source() -> None:
+    """Each verifier owns eligibility; each new result retains the check source."""
+    instruction = (
+        "In a corrective run, first decide whether each repository you "
+        "verify can keep its latest result under the carried-forward rule "
+        "in the shared run-state contract's `## Corrective run` section. "
+        "Confirm every condition yourself; do not accept the manager's "
+        "statement that nothing changed. When a result carries forward, run"
+        " only the joint criteria for that repository. This takes "
+        "precedence over any instruction here to run every quality command,"
+        " Regression Guard or criterion check yourself."
+    )
+    attribution = (
+        "In a corrective run, a row carried forward under the shared run-"
+        "state contract keeps its earlier disposition, and its evidence is "
+        "`carried forward from <result URL>`, where the URL is the result "
+        "whose checks ran. State the same for that repository's Regression "
+        "Guards, quality commands and any coverage rows."
+    )
+    feature = WORKSPACE_ROOT / "skills/feature-orchestrate"
+    feature_agent = read(feature / "agents/verify-agent.md")
+    assert instruction + "\n\nPost the result under" in feature_agent
+    change_agent = read(SKILL_DIR / "agents/verify-agent.md")
+    assert "## Method\n\n" + instruction + "\n\n1." in change_agent
+    for reference in (
+        feature / "references/result-comment.md",
+        VERIFICATION_COMMENT,
+    ):
+        assert read(reference).endswith(attribution + "\n"), reference
 
 
 def test_superseded_test_definition_and_guard_exclusions() -> None:
