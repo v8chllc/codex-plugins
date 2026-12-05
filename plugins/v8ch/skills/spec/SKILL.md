@@ -236,7 +236,7 @@ Apply these content rules to every generated spec:
   check and reproduction steps. For a Change-set, retain that pairing and
   reachability in the acceptance criteria so the delivery workflow can prepare
   the sponsor's review.
-- **Feature and change-set evidence statement**: list by `AC-n` the existing tests or journeys each `(changed)` criterion supersedes. If none exist, say so and state that a test is added. Write `None` when no criterion is `(changed)`.
+- **Feature and change-set evidence statement**: list by `AC-n` the existing tests or journeys each `(changed)` criterion supersedes. A superseded test is an existing test that the change deletes, or whose assertion becomes false for its existing input. An existing test the change edits so that it still holds for its existing input is a modified test, not a superseded one. Do not list modified tests. If none exist, say so and state that a test is added. Write `None` when no criterion is `(changed)`.
 - **Open questions**: record every unresolved decision that materially affects implementation in the final `## Open Questions` section. Write `None` when there is no such decision. An item moves to Ready only when its `## Open Questions` section reads `None`.
 - **Length**: size the spec to the work it describes. About 1,500 words is
   typical for an average spec, not a limit. A small change needs fewer words,
