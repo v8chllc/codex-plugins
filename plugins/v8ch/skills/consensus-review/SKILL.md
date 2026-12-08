@@ -35,7 +35,9 @@ PR/MR number or URL is required. Do not infer scope from a commit, branch, or
 paths. Extract the number from a URL and use it in the existing PR/MR workflow.
 Fetch the diff with `gh pr diff <number>` or `glab mr diff <number>`. Verify
 local `HEAD` equals the PR/MR head SHA first; on a mismatch emit `ABORT` with
-`reason` `head_mismatch` and stop. Any other scope argument is ignored when a
+`reason` `head_mismatch` and stop. For GitHub, keep the canonical PR `url`
+from the same `gh pr view <number> --json url,headRefOid` result used to
+confirm the head. Any other scope argument is ignored when a
 PR/MR reference is supplied. An empty platform diff emits `NO_DIFF` before
 reviewers run. The PR/MR review behavior is otherwise unchanged.
 
@@ -273,7 +275,8 @@ selection rule with the report, the PR/MR number,
 the cycle, the status, the delegation mode, the plan source, the deferred
 source, the reviewed SHA,
 the scope basis, the `files_touched`, `findings_opened`, and `findings_closed`
-counts, the repository directory, and the absolute skill directory. A posting
+counts, the repository directory, and the absolute skill directory. For GitHub,
+pass the canonical URL retained from the head check. A posting
 failure is `ABORT` with `reason` `post_failed`.
 
 Hand the poster the scope basis exactly as `recover_context.py` printed it and
