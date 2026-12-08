@@ -220,13 +220,16 @@ all three in `sequential-fallback`.
 
 ### 6. Apply the evidence gate
 
-A pass fails in either of two cases:
+A pass fails in any of three cases:
 
 - The reviewer output has no `## Evidence` section, or its `Files examined` or
   `Commands run` field is missing or empty.
 - `standards-reviewer` whose `Commands run` names no command, such as `none` in
   any form, including `none (read-only review)`, is a failed pass. Its prompt
   requires running the repository's configured checks.
+- A reviewer output whose `Files examined` names a `deferred` input, this
+  invocation's or an earlier one's, or that reports reading one, failed its pass:
+  only the synthesizer receives `deferred` input.
 
 Rerun a failed pass once. On a second failure, emit `EVIDENCE_FAILED` with the
 failed pass names and stop without a score.
@@ -256,12 +259,12 @@ reviewed repository, the acceptance criteria, the Regression Guards, and
 `RECOVERED_CONTEXT`. Repeat step 7
 afterwards.
 
-The synthesizer applies the same evidence gate as step 6. If it returns
-`### Review Status: FAILED`, each reviewer it names failed its pass. Rerun each
-named reviewer whose pass has not already failed once in this cycle, apply step
-6 to its new output, and synthesize again. A pass that fails a second time, at
-either gate, ends the review: emit `EVIDENCE_FAILED` with the failed pass names
-and stop without a score.
+The synthesizer applies step 6's `Evidence` and `Commands run` checks, but not
+the deferred-input rule. If it returns `### Review Status: FAILED`, each reviewer
+it names failed its pass. Rerun each named reviewer whose pass has not already
+failed once in this cycle, apply step 6 to its new output, and synthesize again.
+A pass that fails a second time, at either gate, ends the review: emit
+`EVIDENCE_FAILED` with the failed pass names and stop without a score.
 
 ### 9. Post or return
 
