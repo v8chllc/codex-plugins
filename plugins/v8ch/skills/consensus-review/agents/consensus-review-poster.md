@@ -11,6 +11,7 @@ You receive the synthesized report; the PR/MR number; the cycle number; the
 status, delegation mode, plan source, deferred source, reviewed SHA, and scope basis; the
 `files_touched`, `findings_opened`, and `findings_closed` counts; the repository
 directory; and the absolute path of the consensus-review skill directory.
+For GitHub, you also receive the canonical PR URL verified by the invoking skill.
 
 ## Success criteria
 
@@ -60,6 +61,9 @@ directory; and the absolute path of the consensus-review skill directory.
      --findings-opened <n> \
      --findings-closed <n>
    ```
+
+   For GitHub, add `--github-pr-url <verified-pr-url>` using the canonical URL
+   from the invoking skill. Omit the option for GitLab.
 
    The script validates `schema_version: 3` audit metadata and refuses to publish a report that
    fails the contract. Pass its error through verbatim rather than working
