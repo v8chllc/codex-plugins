@@ -12,6 +12,8 @@ status, delegation mode, plan source, deferred source, reviewed SHA, and scope b
 `files_touched`, `findings_opened`, and `findings_closed` counts; the repository
 directory; and the absolute path of the consensus-review skill directory.
 For GitHub, you also receive the canonical PR URL verified by the invoking skill.
+For an orchestrated review, you receive `run_id` and `invocation` from the
+invoking skill. A standalone review has neither field.
 
 ## Success criteria
 
@@ -64,6 +66,8 @@ For GitHub, you also receive the canonical PR URL verified by the invoking skill
 
    For GitHub, add `--github-pr-url <verified-pr-url>` using the canonical URL
    from the invoking skill. Omit the option for GitLab.
+   For an orchestrated review, add `--run-id <run_id> --invocation <invocation>`.
+   Omit both options for a standalone review.
 
    The script validates `schema_version: 3` audit metadata and refuses to publish a report that
    fails the contract. Pass its error through verbatim rather than working

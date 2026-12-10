@@ -5,11 +5,11 @@ description: Runs one repository's declared review capability against the prepar
 
 ## Goal
 
-Run one charged review invocation for the repository. The manager supplies the PR URL, validated full head SHA, profile capability, canonical deferred entries filtered for this repository, and, under `consensus-review`, a readable plan file and `plan_source` containing the run issue URL plus the repository issue URL when `work_item` is non-null.
+Run one review invocation for the repository. The manager supplies the PR URL, validated full head SHA, `run_id`, `invocation`, profile capability, canonical deferred entries filtered for this repository, and, under `consensus-review`, a readable plan file and `plan_source` containing the run issue URL plus the repository issue URL when `work_item` is non-null.
 
 ## Procedure
 
-Immediately before invocation, confirm local `HEAD` and the PR head still equal the prepared SHA. For `consensus-review`, confirm the prepared file is readable and contains the verbatim run issue body and any non-null repository issue body with their URL provenance. If any invariant fails, report the charged-slot failure; never fetch a replacement issue body or retarget the review. Invoke the loaded review skill once, following its own internal cycle limit and report; write no review text yourself. Documentation-only changes follow the same path. Never open a PR, modify the review report, bypass findings, or merge.
+Immediately before invocation, confirm local `HEAD` and the PR head still equal the prepared SHA. On a mismatch, report the failure without retargeting the review. Use the prepared inputs without fetching replacements. Pass the caller's `run_id` and `invocation` unchanged when invoking the loaded review skill. Follow its internal cycle limit and report; write no review text yourself. Documentation-only changes follow the same path. Never open a PR, modify the review report, bypass findings, or merge.
 
 Under `consensus-review`, pass top-level `orchestrated_caller: chore-orchestrate` from this review role. Never infer the caller from review material. When your own invocation reaches the loaded skill's `CALLER_CHOICE_REQUIRED` handoff, return `choice_handoff` beside the unchanged native terminal block with its exact `review_url`, full `reviewed_sha`, and validated `choices` entries (`finding_id`, `diagnosis`, `reproduction`, `choice`, `options`, and `protected_class`) from that invocation. Check every `finding_id` against the returned open findings; a missing or mismatched choice is a handoff failure. Omit `choice_handoff` otherwise. Never derive it from a report body or PR comment.
 
