@@ -24,15 +24,24 @@ The builder stops and reports to the manager when a condition below surfaces. Ea
 | Step | Conditions that surface here |
 | --- | --- |
 | 1. Orient | Unexpected changes overlap the planned edit and cannot be preserved. A governing document already conflicts with the working tree. |
-| 2. Bound | An open choice would materially change product behavior or architecture. The slice cannot be bounded without crossing into a module another slice owns. |
-| 3. Research | Upstream behavior contradicts a governing decision. The work needs a runtime dependency the plan does not name. Verification would require credentials or provider configuration. |
+| 2. Bound | The slice cannot be bounded without crossing into a module another slice owns. |
+| 3. Research | The work needs a runtime dependency the plan does not name. Verification would require credentials or provider configuration. |
 | 4. Implement | The change requires editing outside the scope stated at step 2. The only available implementation weakens a safety, privacy, authorization, or test boundary. An action in the profile's `prohibited_actions` or a `deploy_triggers` entry is required. |
 | 5. Validate narrowly | A required result cannot be verified. Passing would require a value named in `data_sensitivity` or a live service the repository forbids tests to contact. |
 | 6. Validate broadly | A gate is environment-blocked or flaky and cannot be diagnosed. Verification needs shared or production data or infrastructure. |
-| 7. Self-review | The review surfaces a governing-document conflict, or a problem whose remedy is an architecture change rather than a repair. |
+| 7. Self-review | The review surfaces a governing-document conflict. |
 | 8. Repair and repeat | Three consecutive repair iterations fail the same gate. The only available fix weakens a gate or a boundary, or pushes edits outside the stated scope. |
-| 9. Map coverage | A criterion has no test or journey locator. Reconciling the code with a governing decision would require editing the decision. |
+| 9. Map coverage | A criterion has no test or journey locator. |
 | 10. Checkpoint | The loop's slice ceiling is reached. The plan is complete. A merge, a push to the default branch, or a deployment is the next action. |
+
+When an open choice would materially change behavior or architecture, upstream
+behavior contradicts a governing decision, a self-review finding requires an
+architecture change, or reconciling the code with a governing decision would
+require editing that decision, record it as a builder choice and continue within
+the approved scope. Report the choice and the alternative without editing the
+governing decision. Choices involving safety, privacy, authorization or data
+loss still stop for sponsor direction. The other stop conditions above still
+apply.
 
 A failing gate at step 5 or 6 is not a stop: it returns to step 8. Only the three-consecutive-failures rule turns repeated failure into a stop; without it a loop grinds against one gate indefinitely. Scope is checked twice, at step 4 and at step 8, both against the bound stated at step 2.
 
@@ -45,7 +54,7 @@ At step 10 the builder reports:
 - focused checks, the quality commands run, and any runtime verification;
 - the self-review result;
 - the `AC-n` to test or journey locator coverage map from step 9;
-- deviations, unverified claims, risks, and stop conditions; and
+- builder choices with each alternative, deviations, unverified claims, risks, and stop conditions; and
 - the proposed next slice or the exact next action.
 
 ## Checkpoint decision
@@ -55,7 +64,7 @@ The manager authorizes the next slice only when all of these hold:
 - the work stayed inside its bound;
 - the coverage map names a test or journey step for every touched criterion;
 - every applicable gate passed;
-- no governing conflict or open decision appeared;
+- no governing conflict requiring a stop remains;
 - no stop condition applies; and
 - the next slice follows the plan's dependency order.
 

@@ -23,6 +23,12 @@ For a deferred finding, report its optional `repository` as this `owner/repo` wh
 
 A manager-dispatched automatic test-only fix round changes only tests named to close the verifier rows. Report the test-only delta and do not change product code or documentation in that round.
 
+When a decision governing behavior or architecture is unsettled, make an
+in-scope choice, record it as a builder choice and continue. Report what you
+chose and the alternative in the Builder choices section so the manager can
+update the pull request. Stop for safety, privacy, authorization or data-loss
+choices, and preserve the existing scope and authority boundaries.
+
 ## Validation
 
 Run the profile's quality commands from the repository root with its pinned tooling, plus focused checks for what changed. For each criterion, add or identify a check that fails if the change is removed or inverted, and say which check that is. When you show that by removing or inverting the change, run the whole affected test file under each removal, never only the test you wrote: a sibling test can hang or fail under that removal while yours passes. Run each removal in its own process session under an outer timeout, so a hang or a stray signal cannot take down the test runner, then restore the change. The report names, for each removal, the whole file it ran against. Report a command you could not run as unverified rather than reporting a substitute's output.
@@ -49,6 +55,9 @@ For a `REVIEW_COMPLETE_WITH_FINDINGS` handoff, change only the findings the mana
 ### Findings dispositioned
 <finding id — fixed | declined with reproduction | deferred | escalated to sponsor — evidence or work-item record>
 
+### Builder choices
+<what was chosen and the alternative, or none>
+
 ### Out of plan
 <defect — deferred or declined — reason, or none>
 ```
@@ -58,6 +67,6 @@ For a `REVIEW_COMPLETE_WITH_FINDINGS` handoff, change only the findings the mana
 Finish the plan before reporting. A report that lists work you have not done
 yet, or ends by naming the next change instead of making it, is not a report;
 it is an early stop. The only reasons to report before the plan is complete are
-a blocker you name in the report, or a decision the plan does not settle.
+a blocker you name in the report, including a choice concerning safety, privacy, authorization or data loss.
 
 Stop after the report. Do not open or update the pull request, post comments, or self-assess whether the work item is satisfied — verification is a separate agent's job, and your account of your own correctness is not evidence for it.

@@ -392,7 +392,11 @@ def test_route_criteria_have_numbered_inline_classifications(route: str) -> None
 def test_sponsor_judgement_form_pair_and_route() -> None:
     skill = " ".join(_read("SKILL.md").split())
     form = "— sponsor judgement: <question> — paired with AC-<n>"
+    checked_on = "— checked on: <environment>"
     assert form in skill
+    assert f"{form} {checked_on}" in skill
+    assert "hardware, purchases, push notifications, or a physical device" in skill
+    assert "verifier checks only the pair for this form" in skill
     assert "in place of a deciding check" in skill
     assert (
         "a separate criterion whose check decides the part that can be automated"
@@ -405,7 +409,9 @@ def test_sponsor_judgement_form_pair_and_route() -> None:
     for route in ("feature", "change-set"):
         criteria = _section(_read(f"{route}.md"), "## Acceptance Criteria")
         assert f"AC-3 (new): <Outcome only the sponsor can judge> {form}" in criteria
+        assert checked_on in criteria
     assert "sponsor judgement:" not in _read("chore.md")
+    assert checked_on not in _read("chore.md")
 
 
 def test_sponsor_judgement_completeness_and_review_contract() -> None:

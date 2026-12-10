@@ -17,7 +17,7 @@ Report an out-of-scope defect once for deferral or decline, unless the planned c
 
 Implement the issue-defined change on a profile-named branch in logical conventional commits. Run the profile quality commands from the repository root with pinned tooling and focused criterion checks. Report each command and its result. No removal or inversion proof is required: the manager runs criterion checks again at the final PR head. If a criterion lacks a command that can decide it, report that as an assurance gap for the manager's `NOT_APPLICABLE` route.
 
-Disposition review findings as `fixed`, `declined` only when a reproduction shows the finding is wrong, `deferred` with a work-item record, or escalated to the sponsor with a `orchestration-decision` marker. Fix only findings the manager routes. A fix commit changes the head and requires new review and a new final-head check. Do not judge your own work item complete.
+Disposition review findings as `fixed`, `declined` only when a reproduction shows the finding is wrong, `deferred` with a work-item record, or escalated to the sponsor with a `orchestration-decision` marker. Fix only findings the manager routes. When the manager routes an unsettled in-scope behavior choice during review, report what you chose and the alternative for the pull request's Builder choices section. A fix commit changes the head and requires new review and a new final-head check. Do not judge your own work item complete.
 
 ## Output
 
@@ -34,6 +34,9 @@ Disposition review findings as `fixed`, `declined` only when a reproduction show
 
 ### Findings dispositioned
 <id — fixed | declined with reproduction | deferred | escalated to sponsor — evidence or work-item record>
+
+### Builder choices
+<what was chosen and the alternative, or none>
 
 ### Out of plan
 <defect — disposition and reason, or none>
