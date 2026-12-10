@@ -162,38 +162,13 @@ An item with a sponsor-judged criterion is a Feature or Change-set, never a
 Chore. Route from the underlying behavior, even when its final presentation or
 wording needs the sponsor's judgement.
 Select `@feature.md`, `@change-set.md`, `@chore.md`, or `@spike.md` for that route. The
-route is both the frontmatter `type` and the title prefix. Do not combine
+title starts with the route name. Do not combine
 route templates or add optional sections to them. A confirmed spec set adds
 only the required `## Contract (normative)` section described below.
 
 Apply these content rules to every generated spec:
 
-- **Frontmatter**: begin the document with a YAML frontmatter block whose first
-  line is exactly `---` and which is terminated by a line that is exactly `---`,
-  both delimiters with no leading or trailing whitespace, followed by exactly one
-  blank line and then the document title. The block contains exactly these nine
-  keys, always present, always in this order:
-  1. `type` — `Feature`, `Change-set`, `Chore`, or `Spike`, capitalized exactly and matching the
-     type word in the title
-  2. `status` — `draft`, `revised`, or `superseded`, lowercase
-  3. `version` — an integer `1` or greater
-  4. `created` — `YYYY-MM-DD`
-  5. `updated` — `YYYY-MM-DD`
-  6. `source` — `start-from-request`, `capture-existing-plan`, or `revision`,
-     lowercase
-  7. `tracking` — a list of tracking-item URLs, or `[]`
-  8. `supersedes` — a prior spec filename, or `null`
-  9. `related` — a list of free text or URLs, or `[]`
-
-  Dates are four digits, hyphen, two digits, hyphen, two digits, zero-padded,
-  with no time component and no timezone suffix; a full timestamp is invalid.
-  A key with no value is emitted with an explicit empty value — `null` for
-  scalars, `[]` for lists. Never omit a key, never add a key, never reorder the
-  keys, and never emit a scalar key as an empty string. Frontmatter is the single
-  source of truth for type and status, so `## Summary` carries no `Status:` line.
-  A document that violates any of these rules is invalid: correct it before
-  reporting the save as complete.
-- **Title**: prefixed with the route (e.g., "Change-set: Fix login crash", "Feature: Add dark mode")
+- **Title**: the first line is `# <Type>: <Title>`, with the route name as `<Type>`.
 - **Summary**: type, intent, value, and current context
 - **Source and evidence**: exactly one `## Source and Evidence` section, placed
   immediately after `## Summary` and immediately before `## Scope`, containing
@@ -355,32 +330,13 @@ Generate `<slug>` from the full spec title by: lowercasing; replacing spaces and
 
 ### Step 5: Revise an existing spec
 
-A revision applies to a spec document that already exists on disk. Read the
-existing file before producing any revised content, then ask the user to choose
-one of two outcomes:
-
-- **In-place update** — rewrite the existing file. Preserve `created`, `version`,
-  and `supersedes` unchanged. Set `updated` to the current date, `status` to
-  `revised`, and `source` to `revision`. Retain the existing
-  `## Source and Evidence` content and append new evidence rather than replacing
-  it.
-- **Superseding save** — write a new file. Its `version` is the prior document's
-  `version` plus one. Its `supersedes` is the prior document's bare filename,
-  with no directory component. Its `created` is the current date, its `updated`
-  equals its `created`, its `status` is `draft`, and its `source` is `revision`.
-  Carry the prior document's `## Source and Evidence` content forward. Retain the
-  prior file on disk, setting its `status` to `superseded` and its `updated` to
-  the current date; never delete the prior file.
+Read the existing source spec and revise it in place using the selected route
+template. Retain its `## Source and Evidence` content and append new evidence.
+Add that section when absent, using `None recorded.` for evidence that cannot be
+reconstructed.
 
 A revision changes only source-spec content. It never introduces a patch spec, an
 implementation plan, or a task breakdown.
-
-Spec documents saved before this format existed have no frontmatter and no
-`## Source and Evidence` section. Do not migrate them and do not reject them on
-read. Revising such a document produces a conforming document: supply `created`
-from the document's filename timestamp date, treat the prior document as
-`version: 1`, and write `None recorded.` for evidence bullets that cannot be
-reconstructed.
 
 ### Step 6: Verify a spec set
 

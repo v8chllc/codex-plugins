@@ -6,18 +6,6 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SPEC_ROOT = REPO_ROOT / "plugins" / "v8ch" / "skills" / "spec"
 
-FRONTMATTER_KEYS = (
-    "type",
-    "status",
-    "version",
-    "created",
-    "updated",
-    "source",
-    "tracking",
-    "supersedes",
-    "related",
-)
-
 EVIDENCE_LABELS = (
     "Decisions:",
     "Codebase findings:",
@@ -42,13 +30,6 @@ def _read(name: str) -> str:
     return (SPEC_ROOT / name).read_text(encoding="utf-8")
 
 
-def _split_frontmatter(text: str) -> tuple[list[str], str]:
-    lines = text.split("\n")
-    assert lines[0] == "---", "document must begin with a bare `---` line"
-    closing = lines.index("---", 1)
-    return lines[1:closing], "\n".join(lines[closing + 1 :])
-
-
 def _section(body: str, heading: str) -> str:
     lines = body.split("\n")
     start = lines.index(heading)
@@ -59,33 +40,13 @@ def _section(body: str, heading: str) -> str:
 
 
 @pytest.mark.parametrize("route", ROUTES)
-def test_template_frontmatter_key_set_and_order(route: str) -> None:
-    frontmatter, body = _split_frontmatter(_read(f"{route}.md"))
-
-    matches = (re.match(r"^([A-Za-z_][A-Za-z0-9_]*):", line) for line in frontmatter)
-    keys = [match.group(1) for match in matches if match]
-    assert tuple(keys) == FRONTMATTER_KEYS
-
-    values = dict(line.split(":", 1) for line in frontmatter)
-    assert values["tracking"].strip() == "[]"
-    assert values["related"].strip() == "[]"
-    assert values["supersedes"].strip() == "null"
-
-    assert body.startswith("\n# ")
-    assert not body.startswith("\n\n# ")
-
-
-@pytest.mark.parametrize("route", ROUTES)
-def test_template_summary_carries_no_status_line(route: str) -> None:
-    _, body = _split_frontmatter(_read(f"{route}.md"))
-
-    summary = _section(body, "## Summary")
-    assert re.search(r"^\s*[-*]?\s*Status:", summary, flags=re.M) is None
+def test_template_starts_with_route_heading(route: str) -> None:
+    assert _read(f"{route}.md").splitlines()[0] == f"# {route.capitalize()}: <Title>"
 
 
 @pytest.mark.parametrize("route", ROUTES)
 def test_template_source_and_evidence_bullets_and_placement(route: str) -> None:
-    _, body = _split_frontmatter(_read(f"{route}.md"))
+    body = _read(f"{route}.md")
 
     headings = [line for line in body.split("\n") if line.startswith("## ")]
     assert headings.count("## Source and Evidence") == 1
@@ -98,18 +59,14 @@ def test_template_source_and_evidence_bullets_and_placement(route: str) -> None:
     assert tuple(labels) == EVIDENCE_LABELS
 
 
-def test_skill_documents_frontmatter_and_evidence_rules() -> None:
+def test_skill_documents_title_and_evidence_rules() -> None:
     normalized_skill = " ".join(_read("SKILL.md").split())
 
-    for key in FRONTMATTER_KEYS:
-        assert f"`{key}`" in normalized_skill
     for label in EVIDENCE_LABELS:
         assert f"`{label}`" in normalized_skill
 
     required_guidance = (
-        "exactly these nine keys, always present, always in this order",
-        "never reorder the keys",
-        "`## Summary` carries no `Status:` line",
+        "the first line is `# <Type>: <Title>`",
         "immediately after `## Summary` and immediately before `## Scope`",
         "`None recorded.`",
     )
@@ -187,25 +144,18 @@ def test_spike_is_in_route_lists_and_guidelines() -> None:
     )
 
 
-def test_skill_documents_revision_field_rules() -> None:
-    normalized_skill = " ".join(_read("SKILL.md").split())
-
-    in_place = (
-        "Preserve `created`, `version`, and `supersedes` unchanged.",
-        "Set `updated` to the current date, `status` to `revised`,",
-        "and `source` to `revision`.",
-        "append new evidence rather than replacing it",
+def test_skill_revises_existing_spec_in_place_and_keeps_evidence() -> None:
+    revision = " ".join(
+        _read("SKILL.md")
+        .split("### Step 5: Revise an existing spec", 1)[1]
+        .split("### Step 6:", 1)[0]
+        .split()
     )
-    superseding = (
-        "Its `version` is the prior document's `version` plus one.",
-        "Its `supersedes` is the prior document's bare filename,",
-        "with no directory component.",
-        "its `status` is `draft`, and its `source` is `revision`",
-        "setting its `status` to `superseded`",
-        "never delete the prior file",
+    assert "revise it in place using the selected route template" in revision
+    assert (
+        "Retain its `## Source and Evidence` content and append new evidence"
+        in revision
     )
-    for guidance in in_place + superseding:
-        assert guidance in normalized_skill
 
 
 def test_skill_documents_contract_region_for_spec_sets() -> None:
@@ -464,7 +414,7 @@ def test_reachability_canonical_fixture_and_routing_rules() -> None:
         "a command decides it",
         "Work that both adds and changes behavior is a **Feature**",
         "sponsor chooses to split it at spec time",
-        "frontmatter `type` and the title prefix",
+        "title starts with the route name",
     ):
         assert phrase in skill
     assert "**Bug**:" not in skill
