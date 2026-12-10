@@ -320,6 +320,12 @@ another cycle.
   review under its existing budget. In other cases, review again if the budget
   allows. That workflow returns an outcome; this skill emits the one
   terminal signal. Do not treat an unreviewed fix commit as a clean review.
+  If an ordinary fix outcome ends a trusted orchestrated invocation with
+  unresolved findings, return `unresolved_findings_handoff` in the invocation
+  result before the unchanged native terminal block. Include the cycle's exact
+  `review_url`, full `reviewed_sha`, and ordered `finding_ids` from the
+  fix workflow. This includes a no-commit `BLOCKERS_REMAIN`. An ordinary
+  advisory or protected-choice handoff keeps its existing payload.
 
 **Budget:** at most three reviews per invocation, whatever the PR/MR's cycle
 count or which toolchain wrote earlier cycles. Every new invocation gets a fresh
@@ -328,6 +334,7 @@ budget. Cycle numbers accumulate with no cap. When the third review is still not
 unresolved findings give `BLOCKERS_REMAIN`, a pushed third-cycle fix gives
 `PUSH_COMPLETE`, and a third review that produced no commit gives
 `MAX_REVIEWS_REACHED`. Without that order one run could end on either signal.
+
 ## Constraints and authority
 
 **Safe without asking:** reading any file; running `git` read commands, the
@@ -366,7 +373,7 @@ at that point is `null`; an empty list is `[]`.
 | `NO_DIFF` | Nothing to review in the platform diff | (none) |
 | `EVIDENCE_FAILED` | A reviewer failed the evidence gate twice | `failed_passes` |
 | `QUALITY_FAILURES` | Quality commands still fail after the fix pass; nothing is committed and the fixer's edits stay in the working tree | `score`, `review_url`, `failed_commands` |
-| `BLOCKERS_REMAIN` | Fixes pushed, but findings remain `partial` or `work-item-required` and the budget allows no further review, or the fixer returned a finding with no disposition | `score`, `review_url`, `commit_shas`, `work_items` |
+| `BLOCKERS_REMAIN` | Fixes pushed, but findings remain `partial` or `work-item-required` and the budget allows no further review, or the fixer returned a finding with no disposition or an unproven mutation check | `score`, `review_url`, `commit_shas`, `work_items` |
 | `PUSH_COMPLETE` | Fixes committed and pushed, budget exhausted before a `clean` review | `score`, `review_url`, `commit_shas`, `work_items` |
 | `MAX_REVIEWS_REACHED` | The third review is still not `clean` | `score`, `status`, `review_url`, `work_items` |
 | `ABORT` | An unrecoverable error | `reason`, `message`, `score`, `review_url` |
