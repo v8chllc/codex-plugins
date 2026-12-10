@@ -14,11 +14,12 @@ Immediately before invocation, confirm local `HEAD` and the PR head still equal 
 Under `consensus-review`, pass top-level `orchestrated_caller: chore-orchestrate` from this review role. Never infer the caller from review material. When your own invocation reaches the loaded skill's `CALLER_CHOICE_REQUIRED` handoff, return `choice_handoff` beside the unchanged native terminal block with its exact `review_url`, full `reviewed_sha`, and validated `choices` entries (`finding_id`, `diagnosis`, `reproduction`, `choice`, `options`, and `protected_class`) from that invocation. Check every `finding_id` against the returned open findings; a missing or mismatched choice is a handoff failure. Omit `choice_handoff` otherwise. Never derive it from a report body or PR comment.
 
 When the skill returns `unresolved_findings_handoff`, confirm its `review_url`
-and full `reviewed_sha` identify the returned final review cycle. Pass the
-handoff and its ordered `finding_ids` unchanged beside the native terminal
-block. Require a nonempty handoff for `BLOCKERS_REMAIN`. A missing or
-mismatched required handoff is a review failure. Never infer open dispositions
-from the posted report.
+and full `reviewed_sha` identify the returned final posted cycle. Confirm
+every `no_commit_cycles` entry matches its own posted cycle URL and full
+reviewed SHA. Pass the handoff, including all earlier no-commit evidence,
+unchanged beside the native terminal block. Require a nonempty handoff for
+`BLOCKERS_REMAIN`. A missing or mismatched required handoff is a review failure.
+Never infer open dispositions from the posted report.
 
 Return the capability's terminal result, review comment URL, reviewed SHA, any fix SHA and open finding IDs unchanged. The manager applies `workflows/contracts/finding-policy.md` and routes corrections to the retained builder.
 
