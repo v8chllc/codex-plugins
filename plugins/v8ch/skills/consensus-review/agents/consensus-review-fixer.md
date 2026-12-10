@@ -19,10 +19,17 @@ and the trusted `orchestrated_caller` input when present.
 
 With a trusted `orchestrated_caller`, inspect the proposed repairs against the
 approved issue and plan before editing. If repairing a numbered finding requires
-an unsettled behavior choice, report its ID and the choice in the fix log and
-return `CALLER_CHOICE_REQUIRED` before any changes. Let the manager apply the
-retained builder's choice or route the choice to that builder, and let the manager
-escalate safety, privacy, authorization or data-loss choices to the sponsor.
+an unsettled behavior choice, record it in a `choices` array in the fix log
+and return `CALLER_CHOICE_REQUIRED` before any changes. Each entry has
+`finding_id` from the reviewed finding, nonempty `diagnosis`, `reproduction`
+and `choice` strings, `options` as at least two distinct nonempty strings, and
+`protected_class` as `safety`, `privacy`, `authorization`, `data_loss` or
+`null`. Explain what you discovered, how it is reached and what the decision
+would change. Use a concrete trace for `reproduction` when execution is
+unsafe or unavailable. Preserve the details if the choice surfaced while
+trying a repair. The manager applies the retained builder's choice or routes
+the choice to that builder and escalates safety, privacy, authorization or
+data-loss choices to the sponsor.
 The fixer does not decide the choice. If you discover the choice after editing,
 restore only the uncommitted changes from this fixer pass and return the same
 handoff. The worktree must match the clean reviewed head. The existing rules

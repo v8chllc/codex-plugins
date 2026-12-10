@@ -519,6 +519,15 @@ def test_orchestrated_choices_return_before_internal_commit_or_rereview() -> Non
     )
     assert "return `CALLER_CHOICE_REQUIRED` before any changes" in fixer
     assert "restore only the uncommitted changes from this fixer pass" in fixer
+    assert "record it in a `choices` array in the fix log" in fixer
+    assert "match a numbered finding in this reviewed report" in workflow
+    assert (
+        "choices` to the skill before any commit, push, or further review" in workflow
+    )
+    assert (
+        "validated choice's `finding_id` to one of the returned open findings" in skill
+    )
+    assert "exact review URL, reviewed SHA and validated `choices`" in skill
 
 
 def test_advisory_terminal_signal_carries_required_fields() -> None:

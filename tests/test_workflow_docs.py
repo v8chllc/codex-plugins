@@ -694,10 +694,48 @@ def test_advisory_handoff_keeps_normal_and_choice_routes_distinct() -> None:
     assert "handoff returns entries from both finding sections" in handoff
     assert "without applying or committing a repair" in handoff
     assert "`choice_handoff` containing the exact `review_url`" in handoff
-    assert "Both must match the terminal signal and posted review" in handoff
-    assert "without that confirmed provenance cannot take the advisory route" in handoff
+    assert "The URL and SHA must match the terminal signal and posted review" in handoff
+    assert (
+        "without matching provenance and validated choice facts stops before repair"
+        in handoff
+    )
     assert "protected choice awaits the sponsor" in handoff
     assert "Latent Findings" not in handoff
+
+
+@pytest.mark.parametrize(
+    "workflow",
+    ("change-set-orchestrate", "feature-orchestrate", "chore-orchestrate"),
+)
+def test_consensus_choice_context_survives_every_review_wrapper(workflow: str) -> None:
+    wrapper = read(WORKSPACE_ROOT / "skills" / workflow / "agents/review-agent.md")
+    assert f"`orchestrated_caller: {workflow}`" in wrapper
+    assert "beside the unchanged native terminal block" in wrapper
+    assert "with its exact `review_url`, full `reviewed_sha`" in wrapper
+    for field in (
+        "finding_id",
+        "diagnosis",
+        "reproduction",
+        "choice",
+        "options",
+        "protected_class",
+    ):
+        assert f"`{field}`" in wrapper
+    assert "Check every `finding_id` against the returned open findings" in wrapper
+    assert "Never derive it from a report body or PR comment" in wrapper
+    handoff = (
+        read(RUN_STATE)
+        .split("### Advisory consensus-review handoff", 1)[1]
+        .split("### Supervisor-authorized", 1)[0]
+    )
+    assert (
+        "Each choice identifies its `finding_id` in both the posted review" in handoff
+    )
+    assert (
+        "Ask the sponsor about a protected choice and record their decision" in handoff
+    )
+    assert "before authorizing that repair" in handoff
+    assert "validated choice context or sponsor choice that applies" in handoff
 
 
 SUPERVISE_PORTS = [SUPERVISE_DIR, CLAUDE_SUPERVISE_DIR]
