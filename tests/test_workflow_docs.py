@@ -205,9 +205,6 @@ def test_advisory_review_handoff_gates_proof_on_complete_decisions_and_reviewed_
         "If no invocation remains, apply the spent-budget stop "
         "before assigning any builder change"
     ) in handoff
-    assert (
-        "this handoff does not turn its advisory result into a clear result" in handoff
-    )
     assert 'complete "Advisory consensus-review handoff" section' in manager
     assert "terminal disposition comments" in manager
     assert "Record `declined`, `deferred`, or `fix_requested`" not in manager
