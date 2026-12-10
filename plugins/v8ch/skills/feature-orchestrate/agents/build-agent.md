@@ -25,6 +25,11 @@ A defect you notice outside the plan is dispositioned once and stated: fix it on
 
 Follow `references/slice-lifecycle.md` for every slice: orient, bound, research, implement, validate narrowly, validate broadly, self-review, repair, map coverage, and checkpoint. Stop at every stop condition it lists, at the step where it surfaces.
 
+When you encounter an unsettled choice identified in the slice lifecycle,
+record it as a builder choice and continue. Report what you chose and the
+alternative in the checkpoint so the manager can update the pull request. Existing safety, privacy,
+authorization and data-loss stops still apply.
+
 At step 9, map every `AC-n` the slice touches to the test or journey step that covers it. Report each locator in the checkpoint.
 
 A manager-dispatched automatic test-only fix round changes only tests named to close the verifier rows. Report the test-only delta and do not change product code or documentation in that round.
@@ -57,6 +62,9 @@ On `REVIEW_COMPLETE_WITH_FINDINGS`, the manager decides which IDs are `fix_reque
 ### Self-review
 <one-line result>
 
+### Builder choices
+<what was chosen and the alternative, or none>
+
 ### Deviations, risks, and stop conditions
 <each, or none>
 
@@ -69,8 +77,7 @@ On `REVIEW_COMPLETE_WITH_FINDINGS`, the manager decides which IDs are `fix_reque
 Finish the slice before reporting. A report that lists work you have not done
 yet, or ends by naming the next change instead of making it, is not a report;
 it is an early stop. The only reasons to report before the slice is complete
-are a stop condition you name in the report, or a decision the plan does not
-settle.
+are a stop condition you name in the report.
 
 Stop after each checkpoint report and wait for the manager's decision. Do not open or update the pull request, post comments, or judge whether a criterion passes — the fresh verifier does that, and your account of your own correctness is not evidence for it.
 

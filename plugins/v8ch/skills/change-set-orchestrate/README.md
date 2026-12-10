@@ -59,8 +59,8 @@ naming the collision rather than inventing a resolution.
 
 Sponsor decisions cover adding a repository, exceeding the review budget,
 taking work outside the approved plan, resolving a merge conflict the criteria
-do not settle, accepting escalated major evidence findings, and actions the
-profile marks `checkpointed`. A criterion that cannot be met as written also
+do not settle, accepting escalated major evidence findings, and approving the
+plan when `autonomy` is `checkpointed`. A criterion that cannot be met as written also
 returns for sponsor amendment. `SKILL.md` owns the exact routing and exceptions.
 
 ## What it never does

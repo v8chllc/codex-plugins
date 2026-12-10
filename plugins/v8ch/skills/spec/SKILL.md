@@ -228,6 +228,12 @@ Apply these content rules to every generated spec:
   `pending_sponsor`, never `pass`. The workflow proceeds with pending rows;
   the sponsor judges them at pre-merge review outside the workflow. A verdict
   is not a regression test, so the paired criterion is the lasting guard.
+  When the sponsor must check hardware, purchases, push notifications, or a
+  physical device, use `— sponsor judgement: <question> — paired with AC-<n> — checked on: <environment>`.
+  Name the environment in nonempty text. Use `— checked on:` only on a
+  sponsor-judged criterion. The verifier checks only the pair for this form
+  and records the exact question and environment with `pending_sponsor` when
+  it passes. An unsuccessful pair leaves the row `not_verified`.
 - **Regression guards**: put baseline-true behavior that must remain true under `## Regression Guards` directly after `## Acceptance Criteria`. Every guard names the command that decides it. Keep the section for delivery routes even when there are no guards, and write `None` in that case. Spike omits this section.
 - **Chore implementation guidance**: record the settled approach, likely areas touched, and constraints the change must keep in `## Implementation Guidance` before `## Open Questions`.
 - **Feature evidence plan**: group every criterion by its `AC-n` identifier and state each group's kind of check: rendering test or journey, automated test, assertion or search, or inspection. Name the kind of check, not its test design.
@@ -235,7 +241,8 @@ Apply these content rules to every generated spec:
   criterion's deciding check and the sponsor-judged criterion's reachability
   check and reproduction steps. For a Change-set, retain that pairing and
   reachability in the acceptance criteria so the delivery workflow can prepare
-  the sponsor's review.
+  the sponsor's review. For a row carrying `— checked on:`, name its sponsor
+  environment and the paired check without requiring a verifier reachability check.
 - **Feature and change-set evidence statement**: list by `AC-n` the existing tests or journeys each `(changed)` criterion supersedes. A superseded test is an existing test that the change deletes, or whose assertion becomes false for its existing input. An existing test the change edits so that it still holds for its existing input is a modified test, not a superseded one. Do not list modified tests. If none exist, say so and state that a test is added. Write `None` when no criterion is `(changed)`.
 - **Open questions**: record every unresolved decision that materially affects implementation in the final `## Open Questions` section. Write `None` when there is no such decision. An item moves to Ready only when its `## Open Questions` section reads `None`.
 - **Length**: size the spec to the work it describes. About 1,500 words is
@@ -314,7 +321,8 @@ either satisfied or converted — never silently skipped:
    For every sponsor-judged criterion, reject an empty or missing question or
    a missing `paired with AC-<n>` reference. Check that the referenced AC exists,
    differs from the sponsor-judged AC, and has an outcome a check can decide.
-   Reject sponsor-judged criteria in Chore specs.
+   Reject sponsor-judged criteria in Chore specs. Reject `— checked on:` on
+   other criteria or with an empty environment.
 4. `## Source and Evidence` is populated per the content rules above.
 5. Every unresolved decision that materially affects implementation is resolved
    through bounded clarification or recorded in `## Open Questions`. Write

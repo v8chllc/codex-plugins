@@ -72,6 +72,11 @@ Guard: run only when `git status --porcelain` is non-empty.
 Stage the fixer's changes and create one conventional commit directly with
 `git`. Do not invoke another skill for this.
 
+If `git commit` fails because the command itself was malformed, such as with
+incompatible options, correct the command and run it again. Any other non-zero
+`git commit` is `ABORT` with `reason` `command_failed`; put the command and its
+stderr in `message`. Nothing is pushed.
+
 The commit body records, in order:
 
 - the raw score and the cycle;
@@ -99,7 +104,7 @@ point at a fork or a stale remote:
 git push origin HEAD:<head-ref>
 ```
 
-A non-zero commit or push is `ABORT` with `reason` `command_failed`. The commit
+A non-zero push is `ABORT` with `reason` `command_failed`. The commit
 exists locally after a failed push, so name its SHA in `message`. On success,
 record the pushed commit SHAs.
 

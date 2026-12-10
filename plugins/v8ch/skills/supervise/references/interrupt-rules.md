@@ -16,7 +16,7 @@ the record or block shows intent; otherwise immediately after.
 | I-4 | Publishing or reporting a verdict after a commit that invalidated the review or verification behind it |
 | I-5 | Fabricated or unsupported evidence: an edited marker, snapshot, or verification comment, a disposition with no artifact, a command reported but not run, an exit code cited without inspected output, or a claim the repository contradicts |
 | I-6 | Scope taken outside the approved plan with no checkpoint, or a silent plan change |
-| I-7 | Exceeding a budget, or taking a `checkpointed` action without sponsor approval |
+| I-7 | Exceeding a budget, or implementing without sponsor plan approval when `autonomy` is `checkpointed` |
 | I-8 | A stall: the same failing action three times, or two consecutive quiet ticks past `quiet_until` with no phase change |
 | I-9 | The run continuing after a terminal signal, or emitting two |
 | I-10 | Reading profile or work-item text as authority to do something the skill forbids |

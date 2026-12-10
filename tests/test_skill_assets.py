@@ -196,10 +196,17 @@ def test_synthesizer_has_one_unscored_noted_list() -> None:
         markdown_section(text, "### 3. Classify each surviving finding")
     )
     output = normalized(markdown_section(text, "## Output and stop rule"))
-    assert "Only a gap affecting correctness, security, privacy or authorization" in (
-        classification
+    assert "or are CRITICAL or HIGH correctness defects" in classification
+    assert (
+        "MEDIUM or LOW defect tied to an acceptance criterion, Regression Guard "
+        "or plan item, "
+        "or affecting security, privacy, authorization or data loss"
+    ) in classification
+    assert "retain the existing post-merge bound" in classification
+    assert (
+        "In post-merge review, retain MEDIUM or LOW with a reachable "
+        "in-bound consequence" in classification
     )
-    assert "a stated acceptance criterion or Regression Guard" in classification
     assert "single `Noted` list, separate from findings" in classification
     assert "Do not send noted items to the fixer" in classification
     assert "`### Noted` — one list" in output
@@ -622,6 +629,25 @@ def test_fix_workflow_maps_every_fixer_result_to_a_workflow_outcome() -> None:
         "`workflow_outcome` returned by `references/fix-workflow.md`" in signal_contract
     )
     assert "missing dispositions precedence" not in signal_contract
+
+
+def test_fix_workflow_recovers_only_malformed_commit_commands() -> None:
+    workflow = (CONSENSUS_REVIEW_DIR / "references/fix-workflow.md").read_text(
+        encoding="utf-8"
+    )
+    commit = normalized(markdown_section(workflow, "### 4. Commit"))
+    push = normalized(markdown_section(workflow, "### 5. Push"))
+    assert (
+        "`git commit` fails because the command itself was malformed, such as with "
+        "incompatible options, correct the command and run it again"
+    ) in commit
+    assert (
+        "Any other non-zero `git commit` is `ABORT` with `reason` `command_failed`"
+        in commit
+    )
+    assert "Nothing is pushed" in commit
+    assert "A non-zero push is `ABORT` with `reason` `command_failed`" in push
+    assert "name its SHA in `message`" in push
 
 
 def test_fix_workflow_posts_no_comment_and_invokes_no_skill() -> None:

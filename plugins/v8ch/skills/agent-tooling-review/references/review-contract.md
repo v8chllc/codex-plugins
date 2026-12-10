@@ -17,7 +17,10 @@ review; return `ABORT` even if no code findings can be assessed.
 
 ## Findings
 
-List actionable defects in priority order, or say `None`. Every finding has these fields:
+Keep a supported defect in Findings if it fails an acceptance criterion,
+Regression Guard or plan item, concerns security, privacy, authorization or data
+loss, or is a blocking or major correctness defect. Put a minor defect meeting
+none of those conditions in Noted. List actionable defects in priority order, or say `None`. Every finding has these fields:
 
 - **Severity:** blocking, major, or minor, tied to consequence.
 - **Location:** repository-relative path and line or a specific configuration edge.
@@ -27,6 +30,11 @@ List actionable defects in priority order, or say `None`. Every finding has thes
 - **Correction:** the smallest behavior change that would address it; this is advice, not a fix.
 
 Supported requirements and actual behavior decide findings. Do not report missing proof alone as a defect. A mismatch between documentation and observed behavior may be a defect when it has a concrete consequence.
+
+## Noted
+
+List observations outside Findings without severity or finding IDs, or say
+`None`. Noted items need no disposition and never affect `status`.
 
 ## Checks performed
 

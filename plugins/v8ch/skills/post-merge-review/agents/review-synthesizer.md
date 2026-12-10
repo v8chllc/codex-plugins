@@ -54,9 +54,14 @@ when they are meaningful observations.
 
 ### 3. Classify each surviving finding
 
-Only a gap affecting correctness, security, privacy or authorization, a stated
-acceptance criterion or Regression Guard, or the plan that current code can
-reach may remain a finding.
+For consensus review, retain reachable defects that fail an acceptance
+criterion, Regression Guard or plan item, concern security, privacy,
+authorization or data loss, or are CRITICAL or HIGH correctness defects.
+When invoked by post-merge-review with its merge identity and shared-checkout
+context, retain the existing post-merge bound: a reachable gap affecting
+correctness, security, privacy, authorization, a stated criterion or Regression
+Guard, or a supplied plan. Apply the remaining scoring and evidence rules in
+either invocation.
 Move every other observation from all three reviewers into the single `Noted`
 list, separate from findings. Preserve distinct observations there without
 severity, `[F-N]` number, score deduction, or individual disposition. Do not
@@ -108,9 +113,10 @@ and rank any independent defect normally. A finding that matches no entry is
 classified exactly as before.
 
 - **Must Fix:** CRITICAL or HIGH with a demonstrated failure.
-- **Should Fix:** MEDIUM or LOW with a reachable in-bound consequence.
-- **Noted:** a gap safe only because a condition currently holds, or one that
-  fails only after a future change. Name the protective condition in its bullet.
+- **Should Fix:** In consensus review, a reachable MEDIUM or LOW defect tied to an acceptance criterion, Regression Guard or plan item, or affecting security, privacy, authorization or data loss. In post-merge review, retain MEDIUM or LOW with a reachable in-bound consequence.
+- **Noted:** other observations, including severity-free MEDIUM or LOW
+  candidates outside the applicable bound and gaps that depend on a future
+  change. Name any current protective condition in the bullet.
 - **Plan Notes:** plan divergence with no defect. No severity, no deduction. A
   MEDIUM or LOW sponsor-decision contradiction remains a Plan Note even when
   the contradictory part causes a defect. Only a demonstrated CRITICAL or HIGH
