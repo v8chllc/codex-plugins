@@ -682,15 +682,21 @@ def test_synchronized_pair_review_fix_reaches_sibling_builder(path: Path) -> Non
     )
 
 
-def test_advisory_handoff_names_only_should_fix_findings() -> None:
+def test_advisory_handoff_keeps_normal_and_choice_routes_distinct() -> None:
     state = read(RUN_STATE)
     handoff = state.split("### Advisory consensus-review handoff\n", 1)[1].split(
         "\nFor each returned finding", 1
     )[0]
     assert (
-        "`open_findings` gives ordered `{id, section}` pairs from `Should Fix` only."
-        in handoff
+        "An ordinary advisory return has `passing` status and "
+        "`Should Fix` entries only." in handoff
     )
+    assert "handoff returns entries from both finding sections" in handoff
+    assert "without applying or committing a repair" in handoff
+    assert "`choice_handoff` containing the exact `review_url`" in handoff
+    assert "Both must match the terminal signal and posted review" in handoff
+    assert "without that confirmed provenance cannot take the advisory route" in handoff
+    assert "protected choice awaits the sponsor" in handoff
     assert "Latent Findings" not in handoff
 
 
@@ -2813,15 +2819,44 @@ def test_full_assurance_skills_use_one_finding_policy(skill: Path) -> None:
 def test_verifier_identity_covers_full_proof_and_no_post(agent: Path) -> None:
     output = read(agent).split("## Output", 1)[1].split("## Stop rule", 1)[0]
     assert "full verification comment's own URL as `proof_comment_url`" in output
-    assert "no-post result returns no new proof identity" in output
+    assert "`proof_disposition: posted`" in output
+    assert "malformed proof returns a failure with no proof identity" in output
     assert (
         "a full superseding comment with its own `orchestration-result` marker"
         in output
     )
-    assert (
-        "correction that leaves all dispositions unchanged produces no new post"
-        in output
+    assert "explicit same-run correction" in output
+    assert "`proof_disposition: unchanged`" in output
+    assert "that existing `proof_comment_url` and the compared dispositions" in output
+
+
+def test_feature_orient_preserves_in_scope_builder_choices() -> None:
+    lifecycle = read(
+        WORKSPACE_ROOT / "skills/feature-orchestrate/references/slice-lifecycle.md"
     )
+    orient = next(
+        line for line in lifecycle.splitlines() if line.startswith("| 1. Orient")
+    )
+    assert "no in-scope builder choice under the rule below can resolve it" in orient
+    assert "including Orient" in lifecycle
+    assert "unexpected changes overlap" in orient.lower()
+
+
+def test_unchanged_verification_returns_only_the_exact_validated_proof() -> None:
+    state = read(RUN_STATE)
+    assert (
+        "The manager supplies those exact URLs when assigning the correction" in state
+    )
+    assert "same run, pull requests, full heads and frozen map" in state
+    assert "preserves every row identity and disposition" in state
+    assert "an unspecified no-post return remains `BLOCKED`" in state
+    for name in ("change-set-orchestrate", "feature-orchestrate"):
+        manager = read(WORKSPACE_ROOT / "skills" / name / "SKILL.md")
+        verify = workflow_step(WORKSPACE_ROOT / "skills" / name / "SKILL.md", "Verify")
+        assert "`proof_disposition: unchanged`" in verify
+        assert "exact" in verify and "same-run correction" in verify
+        assert "`BLOCKED`" in verify
+        assert "failed lookup" in manager or "failed identity lookup" in manager
 
 
 @pytest.mark.parametrize("port", (".",))
@@ -4496,8 +4531,8 @@ def test_corrective_verification_replaces_full_rerun_instructions() -> None:
             (
                 "Identifiers only: the run ID, the run issue URL, the repository, "
                 "the pull request number, and the head SHA. In a corrective run, "
-                "also the repository's latest verification comment URL and the "
-                "baseline SHA recorded for that run."
+                "also receive the repository's latest verification comment URL and "
+                "the baseline SHA recorded for that run."
             ),
         ),
         (

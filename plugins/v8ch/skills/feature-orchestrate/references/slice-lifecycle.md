@@ -23,13 +23,13 @@ The builder stops and reports to the manager when a condition below surfaces. Ea
 
 | Step | Conditions that surface here |
 | --- | --- |
-| 1. Orient | Unexpected changes overlap the planned edit and cannot be preserved. A governing document already conflicts with the working tree. |
+| 1. Orient | Unexpected changes overlap the planned edit and cannot be preserved. A governing document conflicts with the working tree and no in-scope builder choice under the rule below can resolve it. |
 | 2. Bound | The slice cannot be bounded without crossing into a module another slice owns. |
 | 3. Research | The work needs a runtime dependency the plan does not name. Verification would require credentials or provider configuration. |
 | 4. Implement | The change requires editing outside the scope stated at step 2. The only available implementation weakens a safety, privacy, authorization, or test boundary. An action in the profile's `prohibited_actions` or a `deploy_triggers` entry is required. |
 | 5. Validate narrowly | A required result cannot be verified. Passing would require a value named in `data_sensitivity` or a live service the repository forbids tests to contact. |
 | 6. Validate broadly | A gate is environment-blocked or flaky and cannot be diagnosed. Verification needs shared or production data or infrastructure. |
-| 7. Self-review | The review surfaces a governing-document conflict. |
+| 7. Self-review | The review surfaces a governing-document conflict that an in-scope builder choice under the rule below cannot resolve. |
 | 8. Repair and repeat | Three consecutive repair iterations fail the same gate. The only available fix weakens a gate or a boundary, or pushes edits outside the stated scope. |
 | 9. Map coverage | A criterion has no test or journey locator. |
 | 10. Checkpoint | The loop's slice ceiling is reached. The plan is complete. A merge, a push to the default branch, or a deployment is the next action. |
@@ -40,8 +40,8 @@ architecture change, or reconciling the code with a governing decision would
 require editing that decision, record it as a builder choice and continue within
 the approved scope. Report the choice and the alternative without editing the
 governing decision. Choices involving safety, privacy, authorization or data
-loss still stop for sponsor direction. The other stop conditions above still
-apply.
+loss still stop for sponsor direction. Apply this rule at the first step that reveals the choice, including Orient.
+The other stop conditions above still apply.
 
 A failing gate at step 5 or 6 is not a stop: it returns to step 8. Only the three-consecutive-failures rule turns repeated failure into a stop; without it a loop grinds against one gate indefinitely. Scope is checked twice, at step 4 and at step 8, both against the bound stated at step 2.
 

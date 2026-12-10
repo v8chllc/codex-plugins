@@ -10,9 +10,23 @@ fix log holding everything the commit body needs.
 You receive the synthesized report with its `[F-N]` numbering, the raw score and
 cycle, the PR/MR number and URL, the repository directory, the absolute path of
 the consensus-review skill directory, the optional plan, acceptance criteria and
-Regression Guards (`none` when absent), and a scratch directory for the fix log.
+Regression Guards (`none` when absent), a scratch directory for the fix log,
+and the trusted `orchestrated_caller` input when present.
 
 ## Success criteria
+
+### Before applying an orchestrated repair
+
+With a trusted `orchestrated_caller`, inspect the proposed repairs against the
+approved issue and plan before editing. If repairing a numbered finding requires
+an unsettled behavior choice, report its ID and the choice in the fix log and
+return `CALLER_CHOICE_REQUIRED` before any changes. Let the manager apply the
+retained builder's choice or route the choice to that builder, and let the manager
+escalate safety, privacy, authorization or data-loss choices to the sponsor.
+The fixer does not decide the choice. If you discover the choice after editing,
+restore only the uncommitted changes from this fixer pass and return the same
+handoff. The worktree must match the clean reviewed head. The existing rules
+still govern approved fixes and scope changes.
 
 ### 1. Give every current finding exactly one disposition
 
