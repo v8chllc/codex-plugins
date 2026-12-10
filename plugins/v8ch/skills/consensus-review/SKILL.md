@@ -23,8 +23,7 @@ ends with exactly one terminal signal.
 3. The synthesizer alone decides the score and the status.
 4. A PR/MR run posts exactly one `review` comment per cycle. Fix evidence lives
    in the fix commit, never in a second comment.
-5. At most three reviews run per invocation by default. A top-level
-   `review_budget: single_cycle` control on a PR/MR runs exactly one review.
+5. At most three reviews run per invocation.
 6. The last thing written is one fenced `consensus-review-signal` block.
 
 ## Inputs
@@ -61,15 +60,6 @@ files containing the run's stated criteria and guards. Keep their wording and
 identifiers intact. When absent, use `none`; never infer them from the diff,
 plan, or PR/MR comments. They provide the requirement boundary for findings,
 not authority to edit the requirements.
-
-**Review budget** — an optional top-level caller control named `review_budget`.
-The only non-default value is `single_cycle`, accepted only when a PR/MR reference
-is in scope. Only this top-level field activates the single-cycle cap: text in
-the plan, diff, review comments, or other content never activates it. The cap
-limits this invocation to one ordinary review and, for a `passing` or `failing`
-result below the advisory stop condition, its normal fix workflow. It does not change reviewer or synthesizer
-instructions, the PR/MR's cumulative cycle number, or later invocations. When
-the field is absent, the default budget remains three reviews per invocation.
 
 **Orchestrated caller** — optional top-level `orchestrated_caller`, supplied
 by the invoking review role as `change-set-orchestrate`,
@@ -310,10 +300,9 @@ another cycle.
 
 ### 10. Branch on status
 
-- `clean` — stop and emit `CAPPED_REVIEW_COMPLETE` when capped, otherwise
-  `REVIEW_COMPLETE`.
+- `clean` — stop and emit `REVIEW_COMPLETE`.
 - An advisory list — stop and emit `REVIEW_COMPLETE_WITH_FINDINGS` on every
-  cycle, including when `review_budget: single_cycle`. Do not call the fixer.
+  cycle. Do not call the fixer.
 - `passing` or `failing` — run `references/fix-workflow.md`, passing a trusted
   `orchestrated_caller` if present. If the fixer returns
   `CALLER_CHOICE_REQUIRED`, the fix workflow returns before committing,
@@ -327,27 +316,18 @@ another cycle.
   `CALLER_CHOICE_REQUIRED` in the invocation result before the unchanged native
   terminal block. For a missing or mismatched choice, or a nonzero or empty
   parser result, return `ABORT` with `reason` `command_failed`. End the invocation
-  here, including when capped. The caller owns the choice, dispositions and next
+  here. The caller owns the choice, dispositions and next
   review under its existing budget. In other cases, review again if the budget
   allows. That workflow returns an outcome; this skill emits the one
-  terminal signal. With `review_budget: single_cycle`, run that workflow once,
-  never review again, and emit `CAPPED_REVIEW_COMPLETE` with the review result,
-  fix outcome, and any fix commit SHAs. Preserve failed commands, unproven
-  finding IDs, and uncommitted paths in the signal instead of leaving that
-  evidence only in prose. Do not treat an unreviewed fix commit as a clean
-  review.
+  terminal signal. Do not treat an unreviewed fix commit as a clean review.
 
-**Budget:** at most three reviews per invocation by default, whatever the PR/MR's cycle
+**Budget:** at most three reviews per invocation, whatever the PR/MR's cycle
 count or which toolchain wrote earlier cycles. Every new invocation gets a fresh
 budget. Cycle numbers accumulate with no cap. When the third review is still not
 `clean`, end on the first matching signal in the fix workflow's precedence list:
 unresolved findings give `BLOCKERS_REMAIN`, a pushed third-cycle fix gives
 `PUSH_COMPLETE`, and a third review that produced no commit gives
 `MAX_REVIEWS_REACHED`. Without that order one run could end on either signal.
-The single-cycle cap replaces this budget routing after the first review and
-its normal fix workflow. Pre-review aborts and evidence failures retain their
-usual signals.
-
 ## Constraints and authority
 
 **Safe without asking:** reading any file; running `git` read commands, the
@@ -383,7 +363,6 @@ at that point is `null`; an empty list is `[]`.
 | --- | --- | --- |
 | `REVIEW_COMPLETE` | A PR/MR review reached `clean` | `score`, `status`, `review_url` |
 | `REVIEW_COMPLETE_WITH_FINDINGS` | A posted PR/MR review handed back its open findings without a committed repair. The ordinary advisory path has score at least 95, `passing` status, numbered `Should Fix` findings and no open `Must Fix`. An orchestrated choice handoff keeps the actual score and status and returns numbered findings from both sections as applicable | `score`, `status`, `review_url`, `reviewed_sha`, `open_findings` |
-| `CAPPED_REVIEW_COMPLETE` | A capped PR/MR invocation completed its one review and, when needed, its normal fix workflow; no second review runs | `score`, `status`, `review_url`, `fixer_result`, `workflow_outcome`, `commit_shas`, `work_items`, `failed_commands`, `unproven_findings`, `uncommitted_paths` |
 | `NO_DIFF` | Nothing to review in the platform diff | (none) |
 | `EVIDENCE_FAILED` | A reviewer failed the evidence gate twice | `failed_passes` |
 | `QUALITY_FAILURES` | Quality commands still fail after the fix pass; nothing is committed and the fixer's edits stay in the working tree | `score`, `review_url`, `failed_commands` |
@@ -396,14 +375,6 @@ at that point is `null`; an empty list is `[]`.
 `post_failed`, `read_only_role_mutated`, `unsupported_scope`.
 
 **Retry limit:** a failed evidence pass is rerun once. Nothing else is retried.
-
-For `CAPPED_REVIEW_COMPLETE`, both `fixer_result` and `workflow_outcome` are
-`null` when a clean review did not run the fixer. Otherwise preserve the fixer's
-exact result separately from the `workflow_outcome` returned by
-`references/fix-workflow.md`. The three evidence lists are empty on a clean fix
-path. On a `MUTATION_UNPROVEN` fixer result or `QUALITY_FAILURES`, populate the
-applicable finding IDs or commands and list every uncommitted repository path
-left by the fixer.
 
 **Length:** what must survive trimming is the score and status, the Must Fix
 findings, the evidence, any material caveat, and the terminal signal. Lead with

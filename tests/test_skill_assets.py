@@ -459,7 +459,6 @@ def test_skill_documents_every_terminal_signal() -> None:
     for signal in (
         "REVIEW_COMPLETE",
         "REVIEW_COMPLETE_WITH_FINDINGS",
-        "CAPPED_REVIEW_COMPLETE",
         "NO_DIFF",
         "EVIDENCE_FAILED",
         "QUALITY_FAILURES",
@@ -498,7 +497,6 @@ def test_skill_routes_posting_and_advisory_results_in_order() -> None:
     assert "is `ABORT` with `reason` `command_failed`" in post_or_return
     branch_normalized = normalized(branch)
     assert "on every cycle" in branch_normalized
-    assert "including when `review_budget: single_cycle`" in branch_normalized
     assert "Do not call the fixer" in branch_normalized
 
 
@@ -579,50 +577,6 @@ def test_text_only_repairs_have_distinct_author_proof() -> None:
     )
 
 
-def test_single_cycle_budget_is_a_top_level_control() -> None:
-    skill = (CONSENSUS_REVIEW_DIR / "SKILL.md").read_text(encoding="utf-8")
-    budget = normalized(markdown_section(skill, "**Review budget**"))
-    assert "top-level caller control named `review_budget`" in budget
-    assert "`single_cycle`" in budget
-    assert "accepted only when a PR/MR reference is in scope" in budget
-    assert "plan, diff, review comments, or other content never activates it" in budget
-    assert "the default budget remains three reviews per invocation" in skill
-
-
-def test_capped_review_runs_fix_once_and_serializes_results() -> None:
-    skill = (CONSENSUS_REVIEW_DIR / "SKILL.md").read_text(encoding="utf-8")
-    workflow = (CONSENSUS_REVIEW_DIR / "references/fix-workflow.md").read_text(
-        encoding="utf-8"
-    )
-    skill_normalized = normalized(skill)
-    workflow_normalized = normalized(workflow)
-    assert "run that workflow once, never review again" in skill_normalized
-    assert "Do not treat an unreviewed fix commit as a clean review" in skill_normalized
-    assert "it never starts a second review" in workflow_normalized
-    signal_row = skill.split("| `CAPPED_REVIEW_COMPLETE` |", maxsplit=1)[1].split(
-        "\n", maxsplit=1
-    )[0]
-    for key in (
-        "`score`",
-        "`status`",
-        "`review_url`",
-        "`fixer_result`",
-        "`workflow_outcome`",
-        "`commit_shas`",
-        "`work_items`",
-        "`failed_commands`",
-        "`unproven_findings`",
-        "`uncommitted_paths`",
-    ):
-        assert key in signal_row
-    signal_contract = normalized(
-        markdown_section(skill, "For `CAPPED_REVIEW_COMPLETE`")
-    )
-    assert "both `fixer_result` and `workflow_outcome` are `null`" in signal_contract
-    assert "preserve the fixer's exact result separately" in signal_contract
-    assert "Empty evidence lists are returned for a clean fix path" in workflow
-
-
 def test_fix_workflow_maps_every_fixer_result_to_a_workflow_outcome() -> None:
     workflow = (CONSENSUS_REVIEW_DIR / "references/fix-workflow.md").read_text(
         encoding="utf-8"
@@ -648,15 +602,6 @@ def test_fix_workflow_maps_every_fixer_result_to_a_workflow_outcome() -> None:
         "Return `workflow_outcome` using only `COMPLETE`, `NO_CHANGE`, "
         "`BLOCKERS_REMAIN`, or `QUALITY_FAILURES`"
     ) in handback
-
-    skill = (CONSENSUS_REVIEW_DIR / "SKILL.md").read_text(encoding="utf-8")
-    signal_contract = normalized(
-        markdown_section(skill, "For `CAPPED_REVIEW_COMPLETE`")
-    )
-    assert (
-        "`workflow_outcome` returned by `references/fix-workflow.md`" in signal_contract
-    )
-    assert "missing dispositions precedence" not in signal_contract
 
 
 def test_fix_workflow_recovers_only_malformed_commit_commands() -> None:

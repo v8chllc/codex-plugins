@@ -147,12 +147,7 @@ Return `fixer_result` using only `COMPLETE`, `MUTATION_UNPROVEN`, or
 Also return the commit SHAs (or an empty list), work-item records, disposition
 counts, failed commands, unproven finding IDs, and uncommitted paths.
 
-For top-level `review_budget: single_cycle`, hand back after this one fix pass.
-The orchestrator emits `CAPPED_REVIEW_COMPLETE` with the review URL, score,
-status, exact `fixer_result`, exact `workflow_outcome`, fix commit SHAs, work
-items, `failed_commands`, `unproven_findings`, and `uncommitted_paths`; it never
-starts a second review. Empty evidence lists are returned for a clean fix path.
-For the default budget, the orchestrator routes on the first match, so two
+The orchestrator routes on the first match, so two
 identical runs cannot end on different signals:
 
 1. A finding with no disposition, or fixer result `MUTATION_UNPROVEN` — workflow

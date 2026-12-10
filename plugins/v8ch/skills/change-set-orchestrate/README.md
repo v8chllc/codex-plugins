@@ -57,7 +57,7 @@ naming the collision rather than inventing a resolution.
 
 ## What it asks the sponsor
 
-Sponsor decisions cover adding a repository, exceeding the review budget,
+Sponsor decisions cover adding a repository,
 taking work outside the approved plan, resolving a merge conflict the criteria
 do not settle, accepting escalated major evidence findings, and approving the
 plan when `autonomy` is `checkpointed`. A criterion that cannot be met as written also

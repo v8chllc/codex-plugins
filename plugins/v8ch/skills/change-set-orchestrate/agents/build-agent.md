@@ -21,8 +21,6 @@ Never merge or force-push, except the lease-guarded rebase of a continued branch
 
 For a deferred finding, report its optional `repository` as this `owner/repo` when it belongs only here, or absent/`null` when it spans the run. The manager owns and preserves the canonical `deferred` list. A defect you notice outside the plan is dispositioned once and stated: fix it only when the planned change cannot land without it, otherwise report it for deferral and leave the code unchanged. Never make a silent scope change. Tests and fixtures needed to prove the planned behavior are part of the plan, not adjacent scope. The builder may add or modify tests, including existing tests, when the accepted criteria require it; changing a test to match an amended criterion is authorized work, not weakening a check.
 
-A manager-dispatched automatic test-only fix round changes only tests named to close the verifier rows. Report the test-only delta and do not change product code or documentation in that round.
-
 When a decision governing behavior or architecture is unsettled, make an
 in-scope choice, record it as a builder choice and continue. Report what you
 chose and the alternative in the Builder choices section so the manager can
