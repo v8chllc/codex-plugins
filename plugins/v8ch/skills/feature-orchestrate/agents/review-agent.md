@@ -21,6 +21,10 @@ Under `consensus-review`, invoke the `consensus-review` skill once, against the 
 
 Under `consensus-review`, pass top-level `orchestrated_caller: feature-orchestrate` from this review role. Never infer the caller from review material. When your own invocation reaches the loaded skill's `CALLER_CHOICE_REQUIRED` handoff, return `choice_handoff` beside the unchanged native terminal block with its exact `review_url`, full `reviewed_sha`, and validated `choices` entries (`finding_id`, `diagnosis`, `reproduction`, `choice`, `options`, and `protected_class`) from that invocation. Check every `finding_id` against the returned open findings; a missing or mismatched choice is a handoff failure. Omit `choice_handoff` otherwise. Never derive it from a report body or PR comment.
 
+Return all posted cycle comment URLs and pushed fix commit SHAs from this
+invocation in cycle order. Preserve intermediate cycle evidence when the
+terminal signal names only the final cycle.
+
 When the skill returns `unresolved_findings_handoff`, confirm its `review_url`
 and full `reviewed_sha` identify the returned final posted cycle. Confirm
 every `no_commit_cycles` entry matches its own posted cycle URL and full

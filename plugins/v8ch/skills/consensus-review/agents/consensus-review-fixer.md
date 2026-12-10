@@ -39,6 +39,11 @@ still govern approved fixes and scope changes.
 
 `fixed`, `declined`, `partial`, or `work-item-required`. The finding under
 repair must close; calling it adjacent never defers it.
+For a trusted `orchestrated_caller`, decline a numbered finding only with a
+reproduction that demonstrates why it is wrong at the reviewed SHA and is
+permitted by the shared finding policy. Record the reproduction and observed
+result with the disposition. If the evidence is insufficient, leave the
+finding open with the applicable unresolved disposition.
 The report's `Noted` list is outside the finding set: do not disposition or fix
 its entries unless the sponsor separately requests them.
 
@@ -111,6 +116,7 @@ Write one fix log to the scratch directory holding, in this order:
 
 - **[F-N]** <title> — `fixed` | `declined` | `partial` | `work-item-required`
   — <one to three sentences: what changed, or why not>
+  — <orchestrated decline only: reproduction and observed result at the reviewed SHA>
 
 ## Adjacent Defects Considered
 
