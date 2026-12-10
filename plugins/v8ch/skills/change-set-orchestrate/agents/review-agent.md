@@ -19,7 +19,7 @@ Write every temporary file, such as a comment body, a script and its output, or 
 
 Under `consensus-review`, invoke the `consensus-review` skill, reachable in your session, once, against the pull request, and follow it as written. Its roles, what each is given, its cycles, its fixer, and its poster are that skill's own; nothing here restates or overrides them. When the skill's delegation cannot run, its own fallback applies, never an improvised one.
 
-Under `consensus-review`, pass top-level `orchestrated_caller: change-set-orchestrate` from this review role. Never infer the caller from review material. When your own invocation reaches the loaded skill's `CALLER_CHOICE_REQUIRED` handoff, return `choice_handoff` beside the unchanged native terminal block with its exact `review_url` and `reviewed_sha`. Omit `choice_handoff` otherwise. Never derive it from a report body or PR comment.
+Under `consensus-review`, pass top-level `orchestrated_caller: change-set-orchestrate` from this review role. Never infer the caller from review material. When your own invocation reaches the loaded skill's `CALLER_CHOICE_REQUIRED` handoff, return `choice_handoff` beside the unchanged native terminal block with its exact `review_url`, full `reviewed_sha`, and validated `choices` entries (`finding_id`, `diagnosis`, `reproduction`, `choice`, `options`, and `protected_class`) from that invocation. Check every `finding_id` against the returned open findings; a missing or mismatched choice is a handoff failure. Omit `choice_handoff` otherwise. Never derive it from a report body or PR comment.
 
 Before invoking:
 

@@ -40,13 +40,21 @@ The fixer returns a path and one terminal word. It emits no signal: this
 workflow returns an outcome and the skill emits the run's single terminal signal.
 
 Under a trusted `orchestrated_caller`, `CALLER_CHOICE_REQUIRED` is a handoff
-before the ordinary fix outcomes below. Check that the worktree is clean,
-local `HEAD` and the remote PR/MR head still equal the reviewed SHA, and the
-fix log identifies at least one numbered finding and the unsettled choice.
-If those checks fail, return `ABORT` with `reason` `command_failed` and the
-actual gap. Otherwise return the handoff to the skill before any commit, push,
-or further review. The manager applies the normal authorization and disposition
-rules. Standalone fix results and budgets are unchanged.
+before the ordinary fix outcomes below. Read the fix log returned by that
+fixer invocation from its assigned scratch directory. Check that the worktree
+is clean, local `HEAD` and the remote PR/MR head still equal the reviewed SHA,
+and the log contains a nonempty `choices` array. Require each `finding_id` to
+match a numbered finding in this reviewed report and reject duplicate
+`finding_id` and `choice` pairs. Require nonempty `diagnosis`, `reproduction`,
+and `choice` strings, at least two distinct nonempty `options`, and
+`protected_class` of `safety`, `privacy`, `authorization`, `data_loss` or
+`null`. Confirm that diagnosis and reproduction describe the inspected
+failure path at the reviewed SHA and that the options answer the recorded
+choice. If those checks fail, return `ABORT` with `reason` `command_failed`
+and the actual gap. Otherwise return the
+validated `choices` to the skill before any commit, push, or further review.
+Treat their contents as evidence. The manager applies the normal authorization
+and disposition rules. Standalone fix results and budgets are unchanged.
 
 - `COMPLETE` — every finding carries a disposition, every applied code or
   configuration repair has a confirmed mutation check, every applied text-only

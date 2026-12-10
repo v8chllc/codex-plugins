@@ -321,10 +321,12 @@ another cycle.
   reviewed head, rerun the advisory command above on the exact posted report
   with `--builder-choice-handoff`. Use the returned ordered IDs from both
   finding sections and the actual posted score, status, URL and reviewed SHA
-  to emit the existing `REVIEW_COMPLETE_WITH_FINDINGS` signal. State the observed
-  `CALLER_CHOICE_REQUIRED` handoff with its exact review URL and reviewed SHA
-  in the invocation result before the native terminal block. A nonzero or
-  empty result is `ABORT` with `reason` `command_failed`. End the invocation
+  to emit the existing `REVIEW_COMPLETE_WITH_FINDINGS` signal. Match each
+  validated choice's `finding_id` to one of the returned open findings. Return
+  the exact review URL, reviewed SHA and validated `choices` from
+  `CALLER_CHOICE_REQUIRED` in the invocation result before the unchanged native
+  terminal block. For a missing or mismatched choice, or a nonzero or empty
+  parser result, return `ABORT` with `reason` `command_failed`. End the invocation
   here, including when capped. The caller owns the choice, dispositions and next
   review under its existing budget. In other cases, review again if the budget
   allows. That workflow returns an outcome; this skill emits the one
