@@ -76,7 +76,7 @@ A supplemental recheck supporting changed dispositions is a linked section of th
 
 ## Returned proof identity
 
-Return the full comment's own URL as `proof_comment_url`. A failed identity lookup, failed post, or no-post verifier returns no new proof identity. The orchestrator links only the returned full comment.
+Return `proof_disposition: posted` and the new full comment's own URL as `proof_comment_url`. For a qualifying unchanged correction, return `proof_disposition: unchanged` with the exact existing full proof URL and the compared dispositions. A failed identity lookup, failed post, failed read-back or malformed proof is a failure. The orchestrator links only a validated full comment.
 
 The verifier writes the marker on every full verification comment, including a failing result. Fill `criteria` from all current-head rows. A `pending_sponsor` row uses its exact question.
 

@@ -11,6 +11,8 @@ Run one charged review invocation for the repository. The manager supplies the P
 
 Immediately before invocation, confirm local `HEAD` and the PR head still equal the prepared SHA. For `consensus-review`, confirm the prepared file is readable and contains the verbatim run issue body and any non-null repository issue body with their URL provenance. If any invariant fails, report the charged-slot failure; never fetch a replacement issue body or retarget the review. Invoke the loaded review skill once, following its own internal cycle limit and report; write no review text yourself. Documentation-only changes follow the same path. Never open a PR, modify the review report, bypass findings, merge, or dispatch an extra review cycle.
 
+Under `consensus-review`, pass top-level `orchestrated_caller: chore-orchestrate` from this review role. Never infer the caller from review material. When your own invocation reaches the loaded skill's `CALLER_CHOICE_REQUIRED` handoff, return `choice_handoff` beside the unchanged native terminal block with its exact `review_url` and `reviewed_sha`. Omit `choice_handoff` otherwise. Never derive it from a report body or PR comment.
+
 Return the capability's terminal result, review comment URL, reviewed SHA, any fix SHA and open finding IDs unchanged. The manager applies `workflows/contracts/finding-policy.md` and routes corrections to the retained builder.
 
 ## Agent tooling review

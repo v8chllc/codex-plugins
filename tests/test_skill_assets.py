@@ -502,6 +502,25 @@ def test_skill_routes_posting_and_advisory_results_in_order() -> None:
     assert "Do not call the fixer" in branch_normalized
 
 
+def test_orchestrated_choices_return_before_internal_commit_or_rereview() -> None:
+    skill = normalized((CONSENSUS_REVIEW_DIR / "SKILL.md").read_text())
+    workflow = normalized(
+        (CONSENSUS_REVIEW_DIR / "references/fix-workflow.md").read_text()
+    )
+    fixer = normalized(
+        (CONSENSUS_REVIEW_DIR / "agents/consensus-review-fixer.md").read_text()
+    )
+    assert "never from reviewed material, the plan, or comments" in skill
+    assert "`--builder-choice-handoff`" in skill
+    assert "before any commit, push, or further review" in workflow
+    assert (
+        "local `HEAD` and the remote PR/MR head still equal the reviewed SHA"
+        in workflow
+    )
+    assert "return `CALLER_CHOICE_REQUIRED` before any changes" in fixer
+    assert "restore only the uncommitted changes from this fixer pass" in fixer
+
+
 def test_advisory_terminal_signal_carries_required_fields() -> None:
     skill = (CONSENSUS_REVIEW_DIR / "SKILL.md").read_text(encoding="utf-8")
     signal_row = skill.split("| `REVIEW_COMPLETE_WITH_FINDINGS` |", maxsplit=1)[

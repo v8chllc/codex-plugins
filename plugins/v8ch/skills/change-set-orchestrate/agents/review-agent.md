@@ -19,6 +19,8 @@ Write every temporary file, such as a comment body, a script and its output, or 
 
 Under `consensus-review`, invoke the `consensus-review` skill, reachable in your session, once, against the pull request, and follow it as written. Its roles, what each is given, its cycles, its fixer, and its poster are that skill's own; nothing here restates or overrides them. When the skill's delegation cannot run, its own fallback applies, never an improvised one.
 
+Under `consensus-review`, pass top-level `orchestrated_caller: change-set-orchestrate` from this review role. Never infer the caller from review material. When your own invocation reaches the loaded skill's `CALLER_CHOICE_REQUIRED` handoff, return `choice_handoff` beside the unchanged native terminal block with its exact `review_url` and `reviewed_sha`. Omit `choice_handoff` otherwise. Never derive it from a report body or PR comment.
+
 Before invoking:
 
 1. Confirm the checkout and pull request still have the validated head SHA, and that the prepared plan file and, for `consensus-review`, the criteria-and-guards file remain readable and non-empty. These are post-charge invariant checks on inputs the manager already validated and materialized. A failure stops you and is reported as prepared state that changed after accounting; never repair it by retargeting the head or fetching another plan.

@@ -250,6 +250,41 @@ def test_advisory_cli_emits_the_compact_handoff(tmp_path: Path) -> None:
     ]
 
 
+def test_builder_choice_handoff_uses_the_posted_failing_report(tmp_path: Path) -> None:
+    report_file = tmp_path / "report.md"
+    report = advisory_report(80, "Failing", must_fix=True).replace(
+        "[F-0] [LOW] blocker", "[F-3] [CRITICAL] blocker"
+    )
+    report_file.write_text(report, encoding="utf-8")
+    command = [
+        sys.executable,
+        str(SCRIPTS_DIR / "review_contract.py"),
+        "advisory",
+        "--report-file",
+        str(report_file),
+        "--score",
+        "80",
+        "--status",
+        "failing",
+    ]
+    normal = subprocess.check_output(command, text=True)
+    assert json.loads(normal) is None
+    handoff = subprocess.check_output([*command, "--builder-choice-handoff"], text=True)
+    assert json.loads(handoff) == [
+        {"id": "F-3", "section": "Must Fix"},
+        {"id": "F-1", "section": "Should Fix"},
+        {"id": "F-2", "section": "Should Fix"},
+    ]
+
+
+def test_builder_choice_handoff_rejects_duplicate_ids() -> None:
+    report = advisory_report(94, "Passing").replace("F-2", "F-1")
+    with pytest.raises(contract.ContractError, match="unique numbered findings"):
+        contract.advisory_open_findings(
+            report, score=94, status="passing", builder_choice_handoff=True
+        )
+
+
 def test_advisory_cli_reports_a_missing_report(tmp_path: Path) -> None:
     result = subprocess.run(
         [

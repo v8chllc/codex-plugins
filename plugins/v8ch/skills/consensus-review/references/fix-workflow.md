@@ -26,7 +26,9 @@ Run `consensus-review-fixer` under the common role model selection rule in
 numbering, the raw score and cycle, the PR/MR number and URL, the repository
 directory, the absolute skill directory, the optional plan, acceptance criteria
 and Regression Guards (`none` when absent), and a scratch directory for the fix
-log. Pass only numbered findings for disposition; the report's one `Noted` list
+log. Pass `orchestrated_caller` only when the skill has validated that
+top-level input. In that path, require a clean local worktree at the reviewed
+PR/MR head before the fixer starts. Pass only numbered findings for disposition; the report's one `Noted` list
 needs no individual disposition and is not fixed unless the sponsor asks.
 
 The raw score is the only threshold input. There are no fix modes and no
@@ -36,6 +38,15 @@ score-gap targeting: every current finding gets a disposition.
 
 The fixer returns a path and one terminal word. It emits no signal: this
 workflow returns an outcome and the skill emits the run's single terminal signal.
+
+Under a trusted `orchestrated_caller`, `CALLER_CHOICE_REQUIRED` is a handoff
+before the ordinary fix outcomes below. Check that the worktree is clean,
+local `HEAD` and the remote PR/MR head still equal the reviewed SHA, and the
+fix log identifies at least one numbered finding and the unsettled choice.
+If those checks fail, return `ABORT` with `reason` `command_failed` and the
+actual gap. Otherwise return the handoff to the skill before any commit, push,
+or further review. The manager applies the normal authorization and disposition
+rules. Standalone fix results and budgets are unchanged.
 
 - `COMPLETE` — every finding carries a disposition, every applied code or
   configuration repair has a confirmed mutation check, every applied text-only
