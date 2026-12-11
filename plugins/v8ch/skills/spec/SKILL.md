@@ -206,7 +206,7 @@ Apply these content rules to every generated spec:
   Name the environment in nonempty text. Use `— checked on:` only on a
   sponsor-judged criterion. The verifier checks only the pair for this form
   and records the exact question and environment with `pending_sponsor` when
-  it passes. An unsuccessful pair leaves the row `not_verified`.
+  it passes. If the pair cannot pass, the verifier reports which prerequisite failed and what it checked.
 - **Regression guards**: under `## Regression Guards`, list specific invariants to preserve in plain language. A command is optional. A guard never merely repeats the quality commands. Keep the section for delivery routes and write `None` when there are no guards. Spike omits this section.
 - **Chore implementation guidance**: record the settled approach, likely areas touched, and constraints the change must keep in `## Implementation Guidance` before `## Open Questions`.
 - **Feature evidence plan**: group every criterion by its `AC-n` identifier and state each group's kind of check: rendering test or journey, automated test, assertion or search, or inspection. Name the kind of check, not its test design.

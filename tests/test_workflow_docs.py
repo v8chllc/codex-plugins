@@ -2759,10 +2759,7 @@ def test_feature_verification_keeps_sponsor_prerequisites(port: str) -> None:
         in sponsor
     )
     assert "For other sponsor-judged rows, check reachability" in sponsor
-    assert (
-        "leaves the sponsor row `not_verified` with reason `check could not run here`"
-        in sponsor
-    )
+    assert "Apply the sponsor prerequisite failure rule" in sponsor
 
 
 @pytest.mark.parametrize("port", (".",))
@@ -3077,15 +3074,13 @@ def test_pm237_verification_routes_are_pinned_in_both_ports(port: str) -> None:
         "only when the paired criterion is `pass` and the judged state is reachable"
         in base
     )
-    assert (
-        "Otherwise give the sponsor row `not_verified`, record "
-        "`check could not run here`" in base
-    )
+    assert "give the sponsor row\n`fail`" in base
+    assert "cite the missing prerequisite, attempted checks and evidence" in base
     assert (
         "whenever a paired criterion is re-verified, re-verify its sponsor-judged row"
         in " ".join(base.split())
     )
-    assert "leaves the sponsor row `not_verified`" in feature_verify
+    assert "Apply the sponsor prerequisite failure rule" in feature_verify
     assert "Re-verify the sponsor row whenever its pair is re-verified" in change_agent
     assert "Re-verify it whenever its pair is re-verified" in feature_verify
     assert (
@@ -4193,4 +4188,35 @@ def test_verification_handles_baseline_pass_and_undecidable_checks() -> None:
         "Run the chosen check against the baseline and the head",
     ):
         assert clause in text
-    assert "stop `VERIFICATION_FAILED`, naming the sponsor row" in text
+    assert "stop\n`VERIFICATION_FAILED`, naming the sponsor row" in text
+
+
+def test_change_set_criterion_disposition_uses_check_evidence() -> None:
+    prompt = read(SKILL_DIR / "agents/verify-agent.md")
+    assert "A criterion the diff never addresses" not in prompt
+    assert "A passing head check that also passes on the baseline" in prompt
+    assert "`fail` — the check ran and showed it unmet." in prompt
+
+
+def test_feature_proof_records_guard_inspections() -> None:
+    result = read(FEATURE_DIR / "references/result-comment.md")
+    assert (
+        "<each guard — command or inspection — held or broken — evidence locator>"
+        in result
+    )
+
+
+def test_chore_incomplete_quality_commands_fail_the_quality_gate() -> None:
+    chore = WORKSPACE_ROOT / "skills/chore-orchestrate"
+    role = read(chore / "agents/check-agent.md")
+    proof = read(chore / "references/final-head-check.md")
+    manager = workflow_step(chore / "SKILL.md", "Check")
+    assert "Mark an unavailable criterion or guard check `not_verified`" in role
+    assert "incomplete baseline or head quality command produces a failed" in role
+    assert "| Quality: <name> | `<exact command>` | pass/fail |" in proof
+    assert "Name the exact command and affected checkout" in proof
+    assert "quote the inspected diagnostics" in proof
+    assert "quality failure to `QUALITY_FAILURES`" in proof
+    assert (
+        "incomplete baseline or head quality command to `QUALITY_FAILURES`" in manager
+    )
