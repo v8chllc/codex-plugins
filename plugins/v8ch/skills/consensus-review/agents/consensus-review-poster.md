@@ -27,6 +27,9 @@ invoking skill. A standalone review has neither field.
      --report-file <report-path> --score <score> --status <status>
    ```
 
+   Include `--run-id <run_id> --invocation <invocation>` when both caller
+   fields are present. Omit both for standalone.
+
    Stop without posting and pass through the command error when it exits
    nonzero. Preserve its exact JSON result for the caller.
 3. **Write the summary yourself:** one to three bullets drawn from the report's

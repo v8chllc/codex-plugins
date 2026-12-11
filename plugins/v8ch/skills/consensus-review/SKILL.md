@@ -296,6 +296,9 @@ uv run python <skill-dir>/scripts/review_contract.py advisory \
   --report-file <report-path> --score <score> --status <status>
 ```
 
+Include `--run-id <run_id> --invocation <invocation>` when both caller fields
+are present. Use the same pair the poster received. Omit both for standalone.
+
 The command prints an ordered JSON list of numbered open `Should Fix` entries when the ordinary advisory stop applies, or `null` otherwise.
 Each entry has only `id` and `section`; the posted report supplies finding
 details. A nonzero exit, whether the poster ran it before posting or the skill
@@ -306,9 +309,9 @@ another cycle.
 
 ### 10. Branch on status
 
-- `clean` — stop and emit `REVIEW_COMPLETE`.
 - An advisory list — stop and emit `REVIEW_COMPLETE_WITH_FINDINGS` on every
   cycle. Do not call the fixer.
+- `clean` — stop and emit `REVIEW_COMPLETE`.
 - `passing` or `failing` — run `references/fix-workflow.md`, passing a trusted
   `orchestrated_caller` and validated `baseline_failures` if present. If the fixer returns
   `CALLER_CHOICE_REQUIRED`, the fix workflow returns before committing,
@@ -368,7 +371,7 @@ at that point is `null`; an empty list is `[]`.
 | Signal | When | `details` keys |
 | --- | --- | --- |
 | `REVIEW_COMPLETE` | A PR/MR review reached `clean` | `score`, `status`, `review_url` |
-| `REVIEW_COMPLETE_WITH_FINDINGS` | A posted PR/MR review handed back its open findings without a committed repair. The ordinary advisory path has score at least 95, `passing` status, numbered `Should Fix` findings and no open `Must Fix`. An orchestrated choice handoff keeps the actual score and status and returns numbered findings from both sections as applicable | `score`, `status`, `review_url`, `reviewed_sha`, `open_findings` |
+| `REVIEW_COMPLETE_WITH_FINDINGS` | A posted PR/MR review handed back its open findings without a committed repair. The ordinary advisory path requires numbered `Should Fix` findings and no open `Must Fix`. With both `run_id` and `invocation`, any score or status qualifies. Standalone advisory returns require a score of at least 95 and `passing` status. An orchestrated choice handoff keeps the actual score and status and returns numbered findings from both sections as applicable | `score`, `status`, `review_url`, `reviewed_sha`, `open_findings` |
 | `NO_DIFF` | Nothing to review in the platform diff | (none) |
 | `EVIDENCE_FAILED` | A reviewer failed the evidence gate twice | `failed_passes` |
 | `QUALITY_FAILURES` | A quality failure still blocks after the fix pass under the standalone or orchestrated quality rule; nothing is committed and the fixer's edits stay in the working tree | `score`, `review_url`, `failed_commands` |

@@ -498,9 +498,16 @@ def test_skill_routes_posting_and_advisory_results_in_order() -> None:
     )
     assert "**No PR/MR:**" not in post_or_return
     assert "is `ABORT` with `reason` `command_failed`" in post_or_return
+    assert (
+        "Include `--run-id <run_id> --invocation <invocation>` "
+        "when both caller fields are present." in post_or_return_normalized
+    )
     branch_normalized = normalized(branch)
     assert "on every cycle" in branch_normalized
     assert "Do not call the fixer" in branch_normalized
+    assert branch.index("An advisory list") < branch.index(
+        "run `references/fix-workflow.md`"
+    )
 
 
 def test_orchestrated_choices_return_before_internal_commit_or_rereview() -> None:
@@ -536,6 +543,9 @@ def test_advisory_terminal_signal_carries_required_fields() -> None:
     signal_row = skill.split("| `REVIEW_COMPLETE_WITH_FINDINGS` |", maxsplit=1)[
         1
     ].split("\n", maxsplit=1)[0]
+    assert "With both `run_id` and `invocation`, any score or status qualifies." in (
+        signal_row
+    )
     for key in (
         "`score`",
         "`status`",
@@ -553,6 +563,10 @@ def test_poster_uses_the_deterministic_advisory_result() -> None:
     advisory_command = "review_contract.py advisory"
     assert advisory_command in poster
     assert poster.index(advisory_command) < poster.index("Write the summary yourself")
+    advisory_step = poster.split(advisory_command, maxsplit=1)[1].split(
+        "Write the summary yourself", maxsplit=1
+    )[0]
+    assert "Include `--run-id <run_id> --invocation <invocation>`" in advisory_step
     poster_normalized = normalized(poster)
     assert "only when the command in step 2 returned a JSON list" in poster_normalized
     assert "Do not independently infer the advisory condition" in poster_normalized

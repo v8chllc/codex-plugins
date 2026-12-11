@@ -239,9 +239,25 @@ def test_advisory_handoff_requires_score_and_status_to_match_report() -> None:
         contract.advisory_open_findings(report, score=96, status="clean")
 
 
-def test_advisory_cli_emits_the_compact_handoff(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("score", "status", "caller_args", "hands_back"),
+    [
+        (96, "passing", [], True),
+        (94, "passing", [], False),
+        (80, "failing", [], False),
+        (94, "passing", ["--run-id", "run"], False),
+        (94, "passing", ["--invocation", "1"], False),
+        (94, "passing", ["--run-id", "run", "--invocation", "1"], True),
+        (80, "failing", ["--run-id", "run", "--invocation", "1"], True),
+    ],
+)
+def test_advisory_cli_emits_the_compact_handoff(
+    tmp_path: Path, score: int, status: str, caller_args: list[str], hands_back: bool
+) -> None:
     report_file = tmp_path / "report.md"
-    report_file.write_text(advisory_report(96, "Passing"), encoding="utf-8")
+    report_file.write_text(
+        advisory_report(score, contract.status_label(status)), encoding="utf-8"
+    )
     result = subprocess.run(
         [
             sys.executable,
@@ -250,18 +266,20 @@ def test_advisory_cli_emits_the_compact_handoff(tmp_path: Path) -> None:
             "--report-file",
             str(report_file),
             "--score",
-            "96",
+            str(score),
             "--status",
-            "passing",
+            status,
+            *caller_args,
         ],
         capture_output=True,
         text=True,
         check=True,
     )
-    assert json.loads(result.stdout) == [
+    expected = [
         {"id": "F-1", "section": "Should Fix"},
         {"id": "F-2", "section": "Should Fix"},
     ]
+    assert json.loads(result.stdout) == (expected if hands_back else None)
 
 
 def test_builder_choice_handoff_uses_the_posted_failing_report(tmp_path: Path) -> None:
@@ -280,6 +298,10 @@ def test_builder_choice_handoff_uses_the_posted_failing_report(tmp_path: Path) -
         "80",
         "--status",
         "failing",
+        "--run-id",
+        "run",
+        "--invocation",
+        "1",
     ]
     normal = subprocess.check_output(command, text=True)
     assert json.loads(normal) is None
