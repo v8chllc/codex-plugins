@@ -14,7 +14,7 @@ Posted by the verify agent under the posting and read-back rule in `workflows/co
 <!-- orchestration-result
 {"run_id":"<run_id>","role":"verifier","kind":"verification","head_sha":"<full sha>","outcome":"pass|fail","criteria":[{"id":"AC-1","disposition":"pass|fail|not_verified|pending_sponsor","question":null}]}
 -->
-**Supports:** <when this full comment carries a recheck: this comment, row <k>; omit otherwise>
+**Supports:** <when this full comment carries a criterion recheck: this comment, row <k>; omit otherwise>
 
 - <each `fail` or `not_verified` criterion, by row number and reason, or "No failures or undecidable criteria">
 - **Pending sponsor judgement:** <every `pending_sponsor` row number, `AC-n`, and exact question; or none>
@@ -52,7 +52,7 @@ Posted by the verify agent under the posting and read-back rule in `workflows/co
 
 </details>
 
-<details><summary>Recheck evidence — row <k>; omit this section when there is no recheck</summary>
+<details><summary>Recheck evidence — row <k>; omit this section when there is no criterion recheck</summary>
 
 **Ran at:** `<sha>`
 
@@ -70,7 +70,7 @@ Posted by the verify agent under the posting and read-back rule in `workflows/co
 - The heading, full head, and bullets are the visible summary; everything inside `<details>` is the complete record. A blank line follows every `<summary>` line. The verifier reads every collapsed section it consumes; the visible summary never substitutes for evidence. Each quoted command output and check script goes in its own fence longer than any run of backticks or tildes inside it, with the command and exit status. Label each block `Full output` or `Excerpt`; mark every cut, including a cut at the beginning or end, with `[… <n> lines omitted]` and an exact count. A split comment repeats the summary and identifies `**Part:** <k> of <m> of <first-part URL>` on later parts.
 - A regression guard is an observation. Give its head check, result and evidence.
 
-A supplemental recheck supporting changed dispositions is a linked section of the full superseding comment at this head and is never posted as a standalone comment. Publish a full comment for a new head or a changed disposition or undecidable reason. Leave a full result unchanged only under the shared unchanged-proof rule.
+A supplemental criterion recheck is a linked section of the full superseding comment at this head. A supplemental recheck is never posted as a standalone comment. Publish a full comment for a new head or a changed disposition, `not_verified` reason, Regression Guard outcome, or profile quality command outcome. This includes a same-head correction that changes only a guard or quality outcome. Include evidence for a guard recheck under its observation and for a quality recheck under its quality command. Leave a full result unchanged only under the shared unchanged-proof rule, with both guard and quality outcomes unchanged.
 
 The overall outcome is `pass` when every check-decided criterion is `pass`
 or `not_verified`, each sponsor-judged criterion is `pending_sponsor`, all

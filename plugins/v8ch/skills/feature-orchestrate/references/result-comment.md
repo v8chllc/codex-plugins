@@ -2,7 +2,7 @@
 
 Use `workflows/contracts/verification-base.md` for the common evidence and publication rules; this reference defines the feature layout and outcome fields.
 
-The fresh verifier posts one result comment per affected pull request after running the checks, except for a qualifying unchanged correction under the shared unchanged-proof rule. It never delegates evidence writing to the manager. A failing result is posted as well. Each comment carries the complete frozen participating commit map; for a shared criterion, the locator names the one check that exercised the applicable repositories together at those heads.
+The fresh verifier posts one result comment per affected pull request after running the checks, except for a qualifying unchanged correction under the shared unchanged-proof rule. A correction that changes a Regression Guard outcome or a profile quality command outcome posts a full superseding result, even at the same frozen map with unchanged criterion dispositions. Reuse requires both guard and quality outcomes to remain unchanged. It never delegates evidence writing to the manager. A failing result is posted as well. Each comment carries the complete frozen participating commit map; for a shared criterion, the locator names the one check that exercised the applicable repositories together at those heads.
 
 ````markdown
 ### Feature verification — run <run_id>
