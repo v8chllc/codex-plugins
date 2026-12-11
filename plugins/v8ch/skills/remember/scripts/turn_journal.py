@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 from datetime import UTC, datetime
@@ -358,13 +359,19 @@ def disable(root: Path, channel: str = STOP_CAPTURE) -> dict[str, Any]:
     return set_enabled(root, channel, False)
 
 
+def is_windows() -> bool:
+    return os.name == "nt"
+
+
 def status(root: Path, channel: str = STOP_CAPTURE) -> dict[str, Any]:
     known = segments(root)
     pending = [record for _, record in known if record["summarized_at"] is None]
+    launcher = "uv" if is_windows() else "python3"
     return {
         "memory_initialized": memory_ready(root),
         "channel": channel,
         "enabled": bool(load_config(root, channel).get("enabled")),
+        "launcher_ready": shutil.which(launcher) is not None,
         "counts": {
             "total": len(known),
             "summarized": len(known) - len(pending),

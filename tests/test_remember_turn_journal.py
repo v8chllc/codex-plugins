@@ -4,8 +4,11 @@ import importlib.util
 import json
 import shlex
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 REPO_ROOT = Path(__file__).parents[1]
 SCRIPT = (
@@ -126,6 +129,39 @@ def test_capture_channels_are_independent(tmp_path: Path) -> None:
         turn_journal.status(tmp_path, turn_journal.SESSION_END_CAPTURE)["enabled"]
         is True
     )
+
+
+@pytest.mark.parametrize(
+    ("windows", "available_launcher", "ready"),
+    [
+        (True, "uv", True),
+        (True, "python3", False),
+        (False, "python3", True),
+        (False, "uv", False),
+    ],
+)
+def test_cli_status_reports_platform_launcher_availability(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    windows: bool,
+    available_launcher: str,
+    ready: bool,
+) -> None:
+    memory_root(tmp_path)
+    turn_journal.enable(tmp_path)
+    monkeypatch.setattr(turn_journal, "is_windows", lambda: windows)
+    monkeypatch.setattr(
+        turn_journal.shutil,
+        "which",
+        lambda executable: executable if executable == available_launcher else None,
+    )
+    monkeypatch.setattr(sys, "argv", [str(SCRIPT), "status", "--root", str(tmp_path)])
+
+    assert turn_journal.cli_main() == 0
+    reported = json.loads(capsys.readouterr().out)
+    assert reported["launcher_ready"] is ready
+    assert reported["enabled"] is True
 
 
 def test_capture_round_trips_v3_records_into_the_flat_shared_store(
@@ -494,3 +530,29 @@ def test_packaged_commands_resolve_plugin_root_and_exit_zero(tmp_path: Path) -> 
         assert result.stderr == ""
 
     assert len(list(store(tmp_path).glob("*.json"))) == 2
+
+
+def test_packaged_hooks_override_the_windows_command() -> None:
+    hooks = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))["hooks"]
+    windows_command = (
+        'uv run --no-project python -c "import os,runpy,sys;'
+        "sys.argv=['turn_journal.py','capture'];"
+        "runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'skills','remember',"
+        "'scripts','turn_journal.py'),run_name='__main__')\""
+    )
+
+    for event in ("Stop", "SessionEnd"):
+        assert hooks[event][0]["hooks"][0]["commandWindows"] == windows_command
+
+
+def test_remember_docs_describe_windows_hook_launch_and_retrust() -> None:
+    remember = PLUGIN_ROOT / "skills" / "remember"
+    documents = (
+        remember / "SKILL.md",
+        remember / "references" / "lifecycle-segments.md",
+    )
+    content = "\n".join(document.read_text(encoding="utf-8") for document in documents)
+    assert "commandWindows" in content
+    assert "uv run --no-project python" in content
+    assert "plugin update" in content
+    assert "re-trust" in content

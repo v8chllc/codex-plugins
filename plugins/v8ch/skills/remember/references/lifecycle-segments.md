@@ -12,6 +12,10 @@ The store is non-recursive and holds no subdirectories. Both toolchains write
 into it and read all of it, so a single synthesis run covers everything captured
 in the workspace regardless of which toolchain recorded it.
 
+On Windows, the bundled hooks use `commandWindows` to launch through
+`uv run --no-project python`. Put `uv` on `PATH` for hook capture.
+After a plugin update changes the bundled hooks, re-trust them in `/hooks`.
+
 ### Record format
 
 Every record is a UTF-8 JSON object with exactly these twelve keys. Nullable

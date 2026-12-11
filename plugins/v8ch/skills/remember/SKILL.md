@@ -274,8 +274,11 @@ outside hook execution.
 **Result:** Report the targeted channel state and segment counts for hook
 commands. For cleanup, report the exact preview or applied deletion set.
 
-Codex requires the user to trust plugin hooks. Ask the user to verify the
-current definitions with `/hooks` before enabling either channel.
+On Windows, both bundled hooks use `commandWindows` to launch through
+`uv run --no-project python` and require `uv` on `PATH`. Ask the user to verify
+the current definitions with `/hooks` before enabling either channel. After a
+plugin update changes the bundled hooks, the user must re-trust them in
+`/hooks`.
 
 ### `$remember hook enable <channel>`
 
@@ -291,10 +294,10 @@ current definitions with `/hooks` before enabling either channel.
 
 Require one supported channel, then run the corresponding helper command with
 the channel and `--root .`, using the resolved helper path above. Status reports
-that channel's enabled state plus store-wide totals: summarized and
-unsummarized counts and their per-platform breakdown, and the unsummarized
-records themselves. Report hook trust only when the user's `/hooks` evidence
-confirms it.
+the channel's enabled state and `launcher_ready`, which checks for `uv` on
+Windows and `python3` elsewhere. It also reports summarized and unsummarized
+store-wide counts, their per-platform breakdown, and unsummarized records.
+Report hook trust only when the user's `/hooks` evidence confirms it.
 
 ### `$remember clean [--apply]`
 

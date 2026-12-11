@@ -6,6 +6,7 @@
           {
             "type": "command",
             "command": "python3 \"${PLUGIN_ROOT}/skills/remember/scripts/turn_journal.py\" capture",
+            "commandWindows": "uv run --no-project python -c \"import os,runpy,sys;sys.argv=['turn_journal.py','capture'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'skills','remember','scripts','turn_journal.py'),run_name='__main__')\"",
             "timeout": 5
           }
         ]
@@ -17,6 +18,7 @@
           {
             "type": "command",
             "command": "python3 \"${PLUGIN_ROOT}/skills/remember/scripts/turn_journal.py\" capture",
+            "commandWindows": "uv run --no-project python -c \"import os,runpy,sys;sys.argv=['turn_journal.py','capture'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'skills','remember','scripts','turn_journal.py'),run_name='__main__')\"",
             "timeout": 3
           }
         ]
