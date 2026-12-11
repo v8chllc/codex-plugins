@@ -44,12 +44,10 @@ def normalized(text: str) -> str:
     return " ".join(text.split())
 
 
-def markdown_section(text: str, heading: str) -> str:
-    """Return the text from a heading through the next level-two heading."""
+def markdown_section(text: str, heading: str, *, end_heading: str = "##") -> str:
+    """Return the text after a heading up to the next heading at the given level."""
     start = text.index(heading) + len(heading)
-    remainder = text[start:]
-    next_heading = re.search(r"\n## ", remainder)
-    return remainder[: next_heading.start()] if next_heading else remainder
+    return text[start:].partition(f"\n{end_heading} ")[0]
 
 
 @pytest.mark.parametrize("path", PROSE_ASSETS, ids=asset_id)
@@ -363,7 +361,7 @@ def test_synthesis_posting_and_fixing_share_the_role_selection_rule() -> None:
     text = (CONSENSUS_REVIEW_DIR / "SKILL.md").read_text(encoding="utf-8")
     for heading in ("### 8. Synthesize", "### 9. Post or return"):
         assert "common role model selection rule" in normalized(
-            markdown_section(text, heading)
+            markdown_section(text, heading, end_heading="###")
         )
     fix = (CONSENSUS_REVIEW_DIR / "references" / "fix-workflow.md").read_text(
         encoding="utf-8"
