@@ -275,10 +275,11 @@ outside hook execution.
 commands. For cleanup, report the exact preview or applied deletion set.
 
 On Windows, both bundled hooks use `commandWindows` to launch through
-`uv run --no-project python` and require `uv` on `PATH`. Ask the user to verify
-the current definitions with `/hooks` before enabling either channel. After a
-plugin update changes the bundled hooks, the user must re-trust them in
-`/hooks`.
+`uv tool run` with Python isolated from the session project. Capture requires
+`uv` on `PATH` and an installed Python 3.12 or newer that uv can find. Ask the
+user to verify the current definitions with `/hooks` before enabling either
+channel. After a plugin update changes the bundled hooks, the user must
+re-trust them in `/hooks`.
 
 ### `$remember hook enable <channel>`
 
