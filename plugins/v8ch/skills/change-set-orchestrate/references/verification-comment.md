@@ -23,7 +23,7 @@ Posted by the verify agent under the posting and read-back rule in `workflows/co
 
 <details><summary>Criteria, checks, and evidence — head <short sha></summary>
 
-**Inputs:** <exactly what the verifier was given: run ID, run issue URL, repository, pull request, head SHA>
+**Inputs:** <exactly what the verifier was given: run ID, run issue URL, repository, pull request, head SHA, current baseline SHA>
 **Shared inputs:** <for shared criteria only: the bound check and sibling identifiers (repository, pull request number, recorded head SHA); otherwise none>
 
 | # | Criterion | Check | Disposition | Head | Evidence |
