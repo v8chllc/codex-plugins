@@ -326,9 +326,13 @@ another cycle.
   terminal block. For a missing or mismatched choice, or a nonzero or empty
   parser result, return `ABORT` with `reason` `command_failed`. End the invocation
   here. The caller owns the choice, dispositions and next
-  review under its existing budget. In other cases, review again if the budget
-  allows. That workflow returns an outcome; this skill emits the one
-  terminal signal. Do not treat an unreviewed fix commit as a clean review.
+  review under its existing budget. For other outcomes, apply the fix workflow's
+  first-match routing. A finding with no disposition or fixer result
+  `MUTATION_UNPROVEN` ends the invocation with `BLOCKERS_REMAIN`. Otherwise,
+  workflow outcome `QUALITY_FAILURES` ends it with `QUALITY_FAILURES` and the
+  failing commands. If neither applies, review again if the budget allows.
+  Follow the remaining section 6 rules when the budget is exhausted. Do not
+  treat an unreviewed fix commit as a clean review.
 
 **Budget:** at most three reviews per invocation, whatever the PR/MR's cycle
 count or which toolchain wrote earlier cycles. Every new invocation gets a fresh
@@ -375,7 +379,7 @@ at that point is `null`; an empty list is `[]`.
 | `NO_DIFF` | Nothing to review in the platform diff | (none) |
 | `EVIDENCE_FAILED` | A reviewer failed the evidence gate twice | `failed_passes` |
 | `QUALITY_FAILURES` | A quality failure still blocks after the fix pass under the standalone or orchestrated quality rule; nothing is committed and the fixer's edits stay in the working tree | `score`, `review_url`, `failed_commands` |
-| `BLOCKERS_REMAIN` | Fixes pushed, but findings remain `partial` or `work-item-required` and the budget allows no further review, or the fixer returned a finding with no disposition | `score`, `review_url`, `commit_shas`, `work_items` |
+| `BLOCKERS_REMAIN` | A finding has no disposition or the fixer returned `MUTATION_UNPROVEN`, regardless of remaining budget. Also applies when the budget is exhausted and findings remain `partial` or `work-item-required` | `score`, `review_url`, `commit_shas`, `work_items` |
 | `PUSH_COMPLETE` | Fixes committed and pushed, budget exhausted before a `clean` review | `score`, `review_url`, `commit_shas`, `work_items` |
 | `MAX_REVIEWS_REACHED` | The third review is still not `clean` | `score`, `status`, `review_url`, `work_items` |
 | `ABORT` | An unrecoverable error | `reason`, `message`, `score`, `review_url` |
