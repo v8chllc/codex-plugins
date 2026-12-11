@@ -20,7 +20,7 @@ The fresh verifier posts one result comment per affected pull request after runn
 | `<owner/repo#n>` | AC-1 | pass \| fail \| not_verified \| pending_sponsor | <one-line test and output or journey step> |
 
 **Pending sponsor judgement:** <every `pending_sponsor` AC-n and its exact question, passing paired criterion and locator. For a row carrying `— checked on:`, include `checked on: <environment>`. For other rows, include reachability evidence and reproduction steps at the frozen head. If there are no pending rows, write none>
-**Regression Guards:** <each command — held or broken — output locator>
+**Regression Guards:** <each guard — command or inspection — held or broken — evidence locator>
 **Undecidable criteria:** <source issue and AC-n — reason and attempted check, or none>
 **Quality comparison:** <baseline and frozen head results, retry results, and remaining pre-existing failures>
 
