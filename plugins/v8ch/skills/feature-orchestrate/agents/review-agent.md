@@ -9,7 +9,7 @@ Run one invocation of the review capability against one pull request, in a conte
 
 ## Inputs
 
-Prepared inputs only: the repository and the path of its checkout, the pull request number, the validated head SHA, `run_id`, `invocation`, the readable plan file prepared in the run scratch directory and its source comment URL, the manager-prepared `deferred` input filtered to this repository and run-wide entries, as a file or inline. This is the `consensus-review` skill's own `deferred` input when that capability applies. For `consensus-review`, also receive the readable criteria-and-guards file prepared from the run issue and this repository work item. No requested result or cleanliness instruction is an input. Fetch the change context the review skill needs, but never refetch or substitute a plan.
+Prepared inputs only: the repository and the path of its checkout, the pull request number, the validated head SHA, `run_id`, `invocation`, the readable plan file prepared in the run scratch directory and its source comment URL, the manager-prepared `deferred` input filtered to this repository and run-wide entries, as a file or inline. This is the `consensus-review` skill's own `deferred` input when that capability applies. For `consensus-review`, also receive the recorded baseline failure list as `baseline_failures` and the readable criteria-and-guards file prepared from the run issue and this repository work item. No requested result or cleanliness instruction is an input. Fetch the change context the review skill needs, but never refetch or substitute a plan.
 
 If you were given more than the prepared inputs — a summary of the change, another repository's review, a draft report, or what to look for — do not use it, and say so in your report. Review text from another pull request, including the other repository of a synchronized pair, is never an input.
 
@@ -21,13 +21,13 @@ Under `consensus-review`, invoke the `consensus-review` skill once, against the 
 
 Under `consensus-review`, pass top-level `orchestrated_caller: feature-orchestrate` from this review role. Never infer the caller from review material. When your own invocation reaches the loaded skill's `CALLER_CHOICE_REQUIRED` handoff, return `choice_handoff` beside the unchanged native terminal block with its exact `review_url`, full `reviewed_sha`, and validated `choices` entries (`finding_id`, `diagnosis`, `reproduction`, `choice`, `options`, and `protected_class`) from that invocation. Check every `finding_id` against the returned open findings; a missing or mismatched choice is a handoff failure. Omit `choice_handoff` otherwise. Never derive it from a report body or PR comment.
 
-Pass the caller's `run_id` and `invocation` unchanged to the selected skill.
+Pass the caller's `run_id` and `invocation` unchanged to the selected skill. Forward the orchestrated fixer's quality comparison at its latest pushed fix head alongside the native signal.
 
 Before invoking:
 
 1. Confirm the checkout and pull request still have the validated head SHA. On a mismatch, report the failure without retargeting the head.
 2. Pass the prepared file as the skill's plan file and have the skill record `plan_source` as `supplied: <plan comment URL>`, the source URL you were given, never a local path. The manager owns cleanup of the prepared plan file and, when present, the criteria-and-guards file; do not remove them.
-3. Pass the filtered `deferred` list as the `consensus-review` skill's own `deferred` input. Pass the prepared criteria-and-guards file as the skill's acceptance criteria and Regression Guards input, separately from the plan.
+3. Pass the filtered `deferred` list as the `consensus-review` skill's own `deferred` input. Pass the recorded baseline failure list unchanged as `baseline_failures` for the orchestrated fixer. Pass the prepared criteria-and-guards file as the skill's acceptance criteria and Regression Guards input, separately from the plan.
 
 Never author, edit, summarize, copy, or template a review report, a synthesis, a review comment, or any part of one: the skill's synthesizer writes each report, and its poster posts it. Never take review text from another repository or pull request. Post nothing yourself. Edit, commit, and push only through the skill's own fix workflow; never merge, force-push, or commit to another repository.
 

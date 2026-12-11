@@ -236,10 +236,14 @@ def test_skill_accepts_and_passes_optional_run_requirements() -> None:
     assert "Acceptance criteria and Regression Guards" in inputs
     assert "optional caller-supplied text or files" in inputs
     assert "When absent, use `none`" in inputs
+    assert (
+        "supplies the repository baseline failure list as `baseline_failures`" in inputs
+    )
+    assert "Pass it unchanged to the fixer only" in inputs
     assert "acceptance criteria, the Regression Guards" in delegation
     assert "acceptance criteria, the Regression Guards" in workflow
     assert (
-        "the fixer also gets the plan, acceptance criteria, and Regression Guards"
+        "the fixer also gets the plan, acceptance criteria, Regression Guards"
         in delegation
     )
 

@@ -12,13 +12,13 @@ Posted by the verify agent under the posting and read-back rule in `workflows/co
 **Head:** `<sha>` — **Supersedes:** <URL of the verification comment this replaces, or none>
 
 <!-- orchestration-result
-{"run_id":"<run_id>","role":"verifier","kind":"verification","head_sha":"<full sha>","outcome":"pass|fail","criteria":[{"id":"AC-1","disposition":"pass|fail|not_verified|underived|pending_sponsor","question":null}]}
+{"run_id":"<run_id>","role":"verifier","kind":"verification","head_sha":"<full sha>","outcome":"pass|fail","criteria":[{"id":"AC-1","disposition":"pass|fail|not_verified|pending_sponsor","question":null}]}
 -->
 **Supports:** <when this full comment carries a recheck: this comment, row <k>; omit otherwise>
 
-- <each `fail`, `not_verified`, or `underived` criterion, by row number and a few words; or "No failures or gaps">
+- <each `fail` or `not_verified` criterion, by row number and reason, or "No failures or undecidable criteria">
 - **Pending sponsor judgement:** <every `pending_sponsor` row number, `AC-n`, and exact question; or none>
-- **Conclusion:** <one line: whether every check-decided criterion passed at this head; pending sponsor rows do not affect the conclusion>
+- **Conclusion:** <one line: verification outcome under the rule below>
 - **Result:** <when this comment carries a recheck: what it ran and showed; omit otherwise>
 
 <details><summary>Criteria, checks, and evidence — head <short sha></summary>
@@ -28,9 +28,9 @@ Posted by the verify agent under the posting and read-back rule in `workflows/co
 
 | # | Criterion | Check | Disposition | Head | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| <row number; one row per criterion> | <criterion text, verbatim> | <the check that would show it unmet> | pass \| fail \| not_verified \| underived \| pending_sponsor | <short sha the disposition was reached at> | <path:line, link, or the row's block under Evidence below; a replaced row begins "replaces <old disposition> at <old sha>"> |
+| <row number; one row per criterion> | <criterion text, verbatim> | <the check that would show it unmet> | pass \| fail \| not_verified \| pending_sponsor | <short sha the disposition was reached at> | <path:line, link, or the row's block under Evidence below; a replaced row begins "replaces <old disposition> at <old sha>"> |
 
-**Quality commands:** <each command> — <pass or fail; its output is under Evidence>
+**Quality comparison:** <each command — baseline and head results, retry results, and remaining pre-existing failures; output is under Evidence>
 **Replaced checks:** <criterion — old check — reason tied to the criterion's text, or none>
 **Observations:** <anything checked outside every criterion, and each regression guard run at the head, each numbered, its evidence under Evidence, or none>
 
@@ -38,7 +38,7 @@ Posted by the verify agent under the posting and read-back rule in `workflows/co
 
 **Row <k>:** <the command and inspected output for the row numbered <k> in the table, fenced with the command, exit status, and inspected output>
 
-**Quality command <n>:** <the command and its inspected output at the head, fenced with the command, exit status, and inspected output>
+**Quality command <n>:** <the command and its inspected baseline, head and applicable retry output, fenced with the command, exit status, and inspected output>
 
 **Observation <n>:** <the command and inspected output, fenced with the command, exit status, and inspected output>
 
@@ -61,17 +61,21 @@ Posted by the verify agent under the posting and read-back rule in `workflows/co
 </details>
 ```
 
-- `pending_sponsor` is excluded from the conclusion about whether check-decided criteria passed. Its Evidence cell identifies the passing paired `AC-n` and its evidence. For a row with `— checked on:`, name `checked on: <environment>` beside the exact question and omit the reachability check. Other sponsor rows give the reachability check and reproduction steps at this head. A missing paired `pass`, or an unreachable state where reachability is required, makes the sponsor row `not_verified`, citing the pair or state. Re-verify this row whenever its paired criterion is re-verified.
+- `pending_sponsor` is excluded from the conclusion about whether check-decided criteria passed. Its Evidence cell identifies the passing paired `AC-n` and its evidence. For a row with `— checked on:`, name `checked on: <environment>` beside the exact question and omit the reachability check. Other sponsor rows give the reachability check and reproduction steps at this head. A missing paired `pass`, or an unreachable state where reachability is required, makes the sponsor row `not_verified`, with reason `check could not run here`, citing the pair or state and the attempted evidence. Re-verify this row whenever its paired criterion is re-verified.
 - A row is replaced, never duplicated, when its criterion is verified again; the new row's Evidence cell begins "replaces <old disposition> at <old sha>", which is how the earlier disposition is retired.
 - A shared criterion uses the one bound check across every applicable recorded head; if it cannot run on one, each applicable proof records `not_verified`. An interaction criterion cites joint evidence exercising the repositories together. Sibling pull requests are read-only inputs only for shared criteria.
 - A disposition with no evidence is invalid. An exit code counts only when the agent inspected the output it refers to.
-- `underived` means no check could falsify the criterion; it states why and is never a pass. For each `not_verified` or `underived` row, name a test that would decide it when one exists. A sponsor exception is recorded separately in an `orchestration-decision` marker and never rewrites this row.
-- A check that passes against the baseline commit proves nothing and is replaced, with the reason recorded.
+- A criterion that passes at both commits has the note `already held at baseline`.
 - A claim outside every criterion is an observation, never a row: it takes no disposition and counts toward no criterion.
 - The heading, full head, and bullets are the visible summary; everything inside `<details>` is the complete record. A blank line follows every `<summary>` line. The verifier reads every collapsed section it consumes; the visible summary never substitutes for evidence. Each quoted command output and check script goes in its own fence longer than any run of backticks or tildes inside it, with the command and exit status. Label each block `Full output` or `Excerpt`; mark every cut, including a cut at the beginning or end, with `[… <n> lines omitted]` and an exact count. A split comment repeats the summary and identifies `**Part:** <k> of <m> of <first-part URL>` on later parts.
-- A regression guard, from an issue's Regression Guards section, is an observation, never a row: its check ran at the head, with its result and quoted output. It needs no baseline failure and takes no disposition.
+- A regression guard is an observation. Give its head check, result and evidence.
 
-A supplemental recheck supporting changed dispositions is a linked section of the full superseding comment at this head and is never posted as a standalone comment. Publish a full comment for a new head or a changed disposition. Leave a full result unchanged when a correction changes no disposition.
+A supplemental recheck supporting changed dispositions is a linked section of the full superseding comment at this head and is never posted as a standalone comment. Publish a full comment for a new head or a changed disposition or undecidable reason. Leave a full result unchanged only under the shared unchanged-proof rule.
+
+The overall outcome is `pass` when every check-decided criterion is `pass`
+or `not_verified`, each sponsor-judged criterion is `pending_sponsor`, all
+guards hold, and the quality comparison passes. Report each undecidable reason
+and attempted check without counting it as a failed check-decided criterion.
 
 ## Returned proof identity
 
@@ -79,4 +83,4 @@ Return `proof_disposition: posted` and the new full comment's own URL as `proof_
 
 The verifier writes the marker on every full verification comment, including a failing result. Fill `criteria` from all current-head rows. A `pending_sponsor` row uses its exact question.
 
-In a corrective run, a row carried forward under the shared run-state contract keeps its earlier disposition, and its evidence is `carried forward from <result URL>`, where the URL is the result whose checks ran. State the same for that repository's Regression Guards, quality commands and any coverage rows.
+In a corrective run, a row carried forward under the shared run-state contract keeps its earlier disposition, and its evidence is `carried forward from <result URL>`, where the URL is the result whose checks ran. State the same for that repository's Regression Guards and quality commands.

@@ -27,7 +27,12 @@ numbering, the raw score and cycle, the PR/MR number and URL, the repository
 directory, the absolute skill directory, the optional plan, acceptance criteria
 and Regression Guards (`none` when absent), and a scratch directory for the fix
 log. Pass `orchestrated_caller` only when the skill has validated that
-top-level input. In that path, require a clean local worktree at the reviewed
+top-level input. In that path pass the recorded baseline failure list through
+unchanged. Require the fixer to compare failures by error and file and re-run once
+for any new failure, following Baseline quality in `workflows/contracts/run-state.md`.
+Record and return remaining pre-existing failures with the new head for the
+orchestrator to publish. Standalone review still requires every quality command
+to pass. Require a clean local worktree at the reviewed
 PR/MR head before the fixer starts. Pass only numbered findings for disposition; the report's one `Noted` list
 needs no individual disposition and is not fixed unless the sponsor asks.
 
@@ -58,7 +63,7 @@ and disposition rules. Standalone fix results and budgets are unchanged.
 
 - `COMPLETE` — every finding carries a disposition, every applied code or
   configuration repair has a confirmed mutation check, every applied text-only
-  repair has a recorded author verification, and the quality commands passed.
+  repair has a recorded author verification, and the applicable quality gate passed.
   A cycle with only author-verified text-only repairs commits and continues.
 - `MUTATION_UNPROVEN` — an applied code or configuration repair (`fixed`, or
   `partial` where code or configuration changed) has an unconfirmed mutation
@@ -100,7 +105,7 @@ The commit body records, in order:
 
 - the raw score and the cycle;
 - every disposition;
-- the quality commands and their results;
+- the quality commands and their results, including pre-existing failures for an orchestrated caller;
 - one mutation check per code or configuration repair;
 - the author verifications for text-only repairs, in a separate section;
 - the work-item records.

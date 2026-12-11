@@ -11,23 +11,19 @@ The fresh verifier posts one result comment per affected pull request after runn
 **Outcome:** pass | fail
 
 <!-- orchestration-result
-{"run_id":"<run_id>","role":"verifier","kind":"verification","head_sha":"<this pull request full sha>","frozen_commits":{"<owner/repo>":"<full sha>"},"outcome":"pass|fail","criteria":[{"id":"AC-1","disposition":"pass|gap|fail|not_verified|pending_sponsor","question":null}]}
+{"run_id":"<run_id>","role":"verifier","kind":"verification","head_sha":"<this pull request full sha>","frozen_commits":{"<owner/repo>":"<full sha>"},"outcome":"pass|fail","criteria":[{"id":"AC-1","disposition":"pass|fail|not_verified|pending_sponsor","question":null}]}
 -->
 **Supersedes:** <prior result URL, or none>
 
 | Source issue | Criterion | Verdict | Locator |
 | --- | --- | --- | --- |
-| `<owner/repo#n>` | AC-1 | pass \| gap \| fail \| not_verified \| pending_sponsor | <one-line test and output or journey step> |
+| `<owner/repo#n>` | AC-1 | pass \| fail \| not_verified \| pending_sponsor | <one-line test and output or journey step> |
 
 **Pending sponsor judgement:** <every `pending_sponsor` AC-n and its exact question, passing paired criterion and locator. For a row carrying `— checked on:`, include `checked on: <environment>`. For other rows, include reachability evidence and reproduction steps at the frozen head. If there are no pending rows, write none>
 **Regression Guards:** <each command — held or broken — output locator>
-**Coverage check:** <for each criterion, each applicable baseline/frozen coverage kind, its disposition and evidence; include skips with reason>
+**Undecidable criteria:** <source issue and AC-n — reason and attempted check, or none>
+**Quality comparison:** <baseline and frozen head results, retry results, and remaining pre-existing failures>
 
-| Source issue | Criterion | Coverage kind | Disposition | Locator |
-| --- | --- | --- | --- | --- |
-| `<owner/repo#n>` | AC-1 | old-code-tests | pass \| gap \| fail \| not_verified \| skipped | <test and output or skip reason> |
-
-**Gaps and suggested tests:** <AC-n or coverage row — gap or not_verified — suggested deciding test, or none>
 **Failures and reproductions:** <AC-n or guard — reproduction, or none>
 
 <details><summary>Command evidence</summary>
@@ -47,10 +43,13 @@ The fresh verifier posts one result comment per affected pull request after runn
 </details>
 ````
 
-`pending_sponsor` rows are excluded from the overall outcome, and the visible summary lists each pending row and question. Any `gap` or `not_verified` row produces overall `fail` and remains visible after re-verification. A sponsor exception is recorded separately in an `orchestration-decision` marker; it never rewrites the verifier result.
+`pending_sponsor` rows are excluded from the overall outcome. The visible
+summary lists each pending question and every `not_verified` row with its
+reason and attempted check. Apply the outcome rules in
+`references/verification.md`.
 
 Label every quoted block `Full output` or `Excerpt`. Mark every cut, including the beginning or end of a log, with `[… <n> lines omitted]`; count omitted lines exactly. A summary never stands in for output. Include the command, exit status, and enough quoted output to substantiate each locator. If a full output is too long, use a linked append-only comment and cite it from the result. The verifier writes the body to a file, posts with `gh pr comment --body-file`, reads the posted body back, and returns the exact comment URL, outcome, and head map. Return `proof_disposition: posted` for new full results. For a qualifying unchanged correction, return `proof_disposition: unchanged` with the exact existing full result URLs and compared dispositions. A failed post, failed lookup, invalid result or failed read-back stops `BLOCKED`.
 
-The verifier writes the marker on every result comment, including a failing result. Fill `criteria` from all current-head `AC-n` rows; a `pending_sponsor` row uses its exact question. Show each row's source issue as human-readable `owner/repo#n` beside `AC-n` in both visible tables, including coverage skips. If `owner/alpha#11` and `owner/beta#22` both define `AC-1`, show two distinct visible rows, one under each source issue, in both tables. The visible Coverage check table carries every applicable coverage kind, its disposition, and evidence. The result marker has no structured coverage array or source-scoped criterion ID. `head_sha` equals this pull request's entry in `frozen_commits`.
+The verifier writes the marker on every result comment, including a failing result. Fill `criteria` from all current-head `AC-n` rows; a `pending_sponsor` row uses its exact question. Show each row's source issue as human-readable `owner/repo#n` beside `AC-n` in the visible criterion table. If `owner/alpha#11` and `owner/beta#22` both define `AC-1`, show two distinct visible rows, one under each source issue, in that table. `head_sha` equals this pull request's entry in `frozen_commits`.
 
-In a corrective run, a row carried forward under the shared run-state contract keeps its earlier disposition, and its evidence is `carried forward from <result URL>`, where the URL is the result whose checks ran. State the same for that repository's Regression Guards, quality commands and any coverage rows.
+In a corrective run, a row carried forward under the shared run-state contract keeps its earlier disposition, and its evidence is `carried forward from <result URL>`, where the URL is the result whose checks ran. State the same for that repository's Regression Guards and quality commands.

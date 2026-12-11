@@ -74,20 +74,11 @@ def test_skill_documents_title_and_evidence_rules() -> None:
         assert guidance in normalized_skill
 
 
-def test_skill_documents_mechanism_shape_rule() -> None:
-    normalized_skill = " ".join(_read("SKILL.md").split())
-
-    required_guidance = (
-        "When a criterion requires a new mechanism (a section, field, row or rule), "
-        "pin its exact shape and the phrases a check can find, so a command can "
-        "decide it and a builder has nothing open to elaborate.",
-        "Leave out open-ended requirements, for example recording with "
-        "available evidence.",
-        "Pin only what a check needs: do not design properties that follow from "
-        "the definition, or choices an approved decision already settles.",
-    )
-    for guidance in required_guidance:
-        assert guidance in normalized_skill
+def test_spec_criteria_reserve_exact_shapes_for_interfaces() -> None:
+    skill = " ".join(_read("SKILL.md").split())
+    assert "clear, concise, observable outcomes" in skill
+    assert "exact shape only for an interface" in skill
+    assert "Leave the deciding check to the verifier" in skill
 
 
 def test_skill_documents_clarify_step_before_quality_gate_and_save() -> None:
@@ -105,7 +96,7 @@ def test_skill_documents_clarify_step_before_quality_gate_and_save() -> None:
         "at most once per save",
         "must not reopen planning",
         "At least one explicit non-goal is recorded under `### Out of Scope`",
-        "names an observable outcome, not an intention",
+        "states an observable outcome",
         "never blocks a save on a non-material gap",
     )
     for guidance in required_guidance:
@@ -120,11 +111,9 @@ def test_hidden_complexity_check_precedes_generation() -> None:
     section = skill[check:generate]
     indicators = section.split("An indicator that applies", 1)[0]
     assert re.findall(r"^\| `([a-z-]+)` \|", indicators, flags=re.M) == [
-        "moved-base",
         "several-writers",
         "aggregated-or-unknown",
         "major-upgrade",
-        "baseline-gates",
     ]
     assert "An indicator that applies is a spike by default." in section
     assert "Treat an indicator you cannot rule out as one that applies." in section
@@ -241,7 +230,6 @@ def test_route_templates_are_exact_and_old_template_is_absent() -> None:
             "Feature Details",
             "Acceptance Criteria",
             "Regression Guards",
-            "Evidence Statement",
             "Test and Evidence Plan",
             "Open Questions",
         ),
@@ -252,7 +240,6 @@ def test_route_templates_are_exact_and_old_template_is_absent() -> None:
             "Change-set Details",
             "Acceptance Criteria",
             "Regression Guards",
-            "Evidence Statement",
             "Open Questions",
         ),
         "chore": (
@@ -287,7 +274,7 @@ def test_route_templates_are_exact_and_old_template_is_absent() -> None:
             assert "## Acceptance Criteria" not in text
             assert "## Regression Guards" not in text
         else:
-            assert "command: `<command that checks it>`" in _section(
+            assert "Specific invariant to preserve" in _section(
                 text, "## Regression Guards"
             )
 
@@ -382,10 +369,8 @@ def test_sponsor_judgement_completeness_and_review_contract() -> None:
         assert phrase in skill
 
 
-def test_feature_plan_and_changed_evidence_statement() -> None:
-    feature = _read("feature.md")
-    change_set = _read("change-set.md")
-    plan = _section(feature, "## Test and Evidence Plan")
+def test_feature_plan_names_check_kinds() -> None:
+    plan = _section(_read("feature.md"), "## Test and Evidence Plan")
     assert "AC-<n>:" in plan
     for kind in (
         "rendering test or journey",
@@ -394,11 +379,6 @@ def test_feature_plan_and_changed_evidence_statement() -> None:
         "inspection",
     ):
         assert kind in plan
-    for template in (feature, change_set):
-        statement = _section(template, "## Evidence Statement")
-        assert "AC-<n> (changed):" in statement
-        assert "none exist and a test is added" in statement
-        assert "`None` when no criterion is (changed)" in statement
 
 
 def test_reachability_canonical_fixture_and_routing_rules() -> None:
@@ -655,23 +635,9 @@ def test_spec_length_mutations(location: str, change: str) -> None:
         _assert_sizes_specs_to_the_work(skill)
 
 
-def test_evidence_statement_defines_superseded_tests() -> None:
+def test_regression_guards_are_optional_checks_of_specific_invariants() -> None:
     skill = " ".join(_read("SKILL.md").split())
-    assert (
-        "each `(changed)` criterion supersedes. A superseded test is an existing test "
-        "that the change deletes, or whose assertion becomes false for its existing "
-        "input. An existing test the change edits so that it still holds for its "
-        "existing input is a modified test, not a superseded one. Do not list "
-        "modified tests."
-    ) in skill
-
-
-@pytest.mark.parametrize("route", ("feature", "change-set"))
-def test_evidence_template_defines_superseded_tests(route: str) -> None:
-    statement = " ".join(
-        _section(_read(f"{route}.md"), "## Evidence Statement").split()
-    )
-    assert (
-        "Existing tests or journeys superseded by this criterion "
-        "(deleted, or whose assertion becomes false for its existing input)"
-    ) in statement
+    assert "list specific invariants to preserve in plain language" in skill
+    assert "A command is optional" in skill
+    assert "A guard never merely repeats the quality commands" in skill
+    assert "write `None` when there are no guards" in skill

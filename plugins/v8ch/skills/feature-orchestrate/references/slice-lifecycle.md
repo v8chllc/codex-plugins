@@ -9,7 +9,7 @@ The builder implements the approved plan as a sequence of bounded slices, one co
 3. **Research.** Verify version-sensitive framework or provider behavior from primary upstream documentation.
 4. **Implement** the smallest complete change that satisfies the slice.
 5. **Validate narrowly** with focused tests and checks while iterating.
-6. **Validate broadly.** Run every applicable command in the profile's `quality_commands`, and exercise the relevant local runtime path.
+6. **Validate broadly.** Run every applicable command in the profile's `quality_commands`, and compare the results against the recorded baseline under Baseline quality in `workflows/contracts/run-state.md`. Exercise the relevant local runtime path.
 7. **Self-review** the combined diff for correctness, architecture, privacy, security, and missing tests. This catches mechanical problems early; it shares the builder's blind spots, so it never substitutes for the review phase.
 8. **Repair and repeat.** Address what validation or self-review found and rerun the affected gates.
 9. **Map coverage.** For each `AC-n` this slice touches, record the test or journey step that covers it, as a locator.
