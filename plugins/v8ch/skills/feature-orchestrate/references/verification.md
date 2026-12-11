@@ -23,5 +23,8 @@ retained builder and review. Route sponsor prerequisite failures as the shared c
 Any changed head returns through current-head review and a new freeze before
 verification. A documentation change re-verifies affected criteria and their
 paired sponsor rows after review. A product-code change receives full applicable
-verification. Post each new full result. Reuse an unchanged same-run proof only
-under the shared unchanged-proof rule.
+verification. Post each new full result. Post a full superseding result when a
+correction changes a Regression Guard outcome or a profile quality command
+outcome, even at the same frozen map with unchanged criterion dispositions.
+Reuse an unchanged same-run proof only under the shared unchanged-proof rule,
+with both guard and quality outcomes unchanged.

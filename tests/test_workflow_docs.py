@@ -1779,8 +1779,8 @@ def test_r4_full_comment_keeps_its_linked_recheck_option(comment: Path) -> None:
     and a labelled evidence section for a recheck at its assessed head."""
     visible, collapsed = split_template(comment, "### Change Set verification — run")
     assert (
-        "**Supports:** <when this full comment carries a recheck: this comment, row <k>"
-        in visible
+        "**Supports:** <when this full comment carries a criterion recheck: "
+        "this comment, row <k>" in visible
     )
     assert "- **Result:** <when this comment carries a recheck" in visible
     assert "<summary>Recheck evidence — row <k>" in collapsed
@@ -2576,7 +2576,10 @@ def test_verifier_identity_covers_full_proof_and_no_post(agent: Path) -> None:
     )
     assert "explicit same-run correction" in output
     assert "`proof_disposition: unchanged`" in output
-    assert "that existing `proof_comment_url` and the compared dispositions" in output
+    assert (
+        "that existing `proof_comment_url` and the compared dispositions and outcomes"
+        in output
+    )
 
 
 def test_feature_orient_preserves_in_scope_builder_choices() -> None:
@@ -2598,6 +2601,7 @@ def test_unchanged_verification_returns_only_the_exact_validated_proof() -> None
     )
     assert "same run, pull requests, full heads and frozen map" in state
     assert "preserves every row identity and disposition" in state
+    assert "and any guard and quality outcomes" in state
     assert "an unspecified no-post return remains `BLOCKED`" in state
     for name in ("change-set-orchestrate", "feature-orchestrate"):
         manager = read(WORKSPACE_ROOT / "skills" / name / "SKILL.md")
@@ -2606,6 +2610,40 @@ def test_unchanged_verification_returns_only_the_exact_validated_proof() -> None
         assert "exact" in verify and "same-run correction" in verify
         assert "`BLOCKED`" in verify
         assert "failed lookup" in manager or "failed identity lookup" in manager
+
+
+def test_shared_proof_rule_posts_changed_guard_and_quality_outcomes() -> None:
+    proof = read(RUN_STATE).split("## Verification comment", 1)[1].split("\n## ", 1)[0]
+    assert (
+        "a Regression Guard outcome, or a profile quality command outcome "
+        "requires a full proof with `proof_disposition: posted`"
+    ) in proof
+    assert "A correction with unchanged dispositions and reasons is not posted" not in (
+        proof
+    )
+
+
+@pytest.mark.parametrize(
+    "document",
+    (
+        SKILL_DIR / "agents/verify-agent.md",
+        VERIFICATION_COMMENT,
+        WORKSPACE_ROOT / "skills/feature-orchestrate/agents/verify-agent.md",
+        WORKSPACE_ROOT / "skills/feature-orchestrate/references/result-comment.md",
+        WORKSPACE_ROOT / "skills/feature-orchestrate/references/verification.md",
+    ),
+    ids=rel,
+)
+def test_verification_docs_post_guard_and_quality_corrections(document: Path) -> None:
+    text = " ".join(read(document).split())
+    posting = next(
+        sentence
+        for sentence in text.split(". ")
+        if "Regression Guard outcome" in sentence
+    )
+    assert "profile quality command outcome" in posting
+    assert re.search(r"\b(?:posts?|publish) a full\b", posting, re.IGNORECASE)
+    assert re.search(r"both guard and quality outcomes (?:to remain )?unchanged", text)
 
 
 @pytest.mark.parametrize("port", (".",))
