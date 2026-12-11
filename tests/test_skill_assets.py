@@ -383,8 +383,9 @@ def test_delegation_attempts_parallel_and_handles_absent_spawn() -> None:
         delegation
     )
     assert (
-        "Use `parallel-subagents` only when all three reviewers start and complete"
-        in delegation
+        "Keep the batch and record `parallel-subagents` when all three spawns are "
+        "admitted and all three reviewers complete, regardless of whether their runs "
+        "overlap" in delegation
     )
     assert "attempt one concurrent batch" in workflow
 
@@ -395,9 +396,9 @@ def test_failed_parallel_batch_reruns_all_reviewers_without_mixing() -> None:
     fallback = normalized(markdown_section(skill, "**Sequential fallback.**"))
     workflow = normalized(markdown_section(skill, "### 5. Run the three reviewers"))
     assert (
-        "spawn is refused or fails because of capacity or nesting depth" in delegation
+        "If any spawn is refused or fails, or any reviewer does not complete"
+        in delegation
     )
-    assert "batch cannot complete in parallel" in delegation
     assert "close every reviewer already spawned" in delegation
     assert "discard all outputs from that incomplete batch" in delegation
     assert (

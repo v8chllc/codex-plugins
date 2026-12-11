@@ -100,9 +100,10 @@ Six roles, each a prompt asset in `agents/` beside this file:
 | `consensus-review-poster` | `agents/consensus-review-poster.md` |
 | `consensus-review-fixer` | `agents/consensus-review-fixer.md` |
 
-The three reviewers are genuinely independent. Run them concurrently when the
-parallel batch succeeds; otherwise run all three sequentially. Wait for all
-three before synthesizing. Nothing else in the run is delegated in parallel.
+The three reviewers are genuinely independent. Use the delegation mode rule
+below to choose whether to keep the batch or rerun the reviewers sequentially.
+Wait for all three before synthesizing. Nothing else in the run is delegated
+in parallel.
 
 **Role model selection.** Once per invocation, select the current available Sol
 and Terra model IDs from the runtime's offered models, and reuse those selections
@@ -132,14 +133,15 @@ fallback chain.
 
 **Delegation mode.** If `spawn_agent` is absent from your tool list, use
 `sequential-fallback`. If it is present, attempt to spawn the complete
-three-reviewer batch. Use `parallel-subagents` only when all three reviewers
-start and complete in parallel. If a spawn is refused or fails because of
-capacity or nesting depth, or the batch cannot complete in parallel, close
-every reviewer already spawned, discard all outputs from that incomplete batch,
-and rerun all three reviewers sequentially as role-specific agents where
-possible, using the same selected model and effort. Wait for each to finish and
-release its capacity before starting the next. Record `sequential-fallback` for
-this serial execution; it covers both sequential delegation and inline passes.
+three-reviewer batch. Keep the batch and record `parallel-subagents` when all
+three spawns are admitted and all three reviewers complete, regardless of
+whether their runs overlap. If any spawn is refused or fails, or any reviewer
+does not complete, close every reviewer already spawned, discard all outputs
+from that incomplete batch, and rerun all three reviewers sequentially as
+role-specific agents where possible, using the same selected model and effort.
+Wait for each to finish and release its capacity before starting the next.
+Record `sequential-fallback` for this serial execution. It covers both
+sequential delegation and inline passes.
 If sequential delegation cannot complete, close any remaining reviewer agents,
 discard all outputs from that incomplete serial attempt, and rerun all three
 inline. Never combine outputs from the parallel attempt, a discarded serial
