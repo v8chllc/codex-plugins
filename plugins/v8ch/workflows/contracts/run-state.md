@@ -336,7 +336,9 @@ and its reason in the visible verification comment and terminal output for
 pre-merge review. A failed criterion, failed guard, or persistent new quality
 failure follows that workflow's existing repair or stop route. Sponsor-judged
 rows still require `pending_sponsor` with the passing pair and any required
-reachability evidence before merge-ready.
+reachability evidence before merge-ready. If a sponsor row lacks those
+prerequisites, follow the sponsor prerequisite failure route in
+`verification-base.md`.
 
 ## Sponsor decision marker
 
