@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -532,17 +533,73 @@ def test_packaged_commands_resolve_plugin_root_and_exit_zero(tmp_path: Path) -> 
     assert len(list(store(tmp_path).glob("*.json"))) == 2
 
 
-def test_packaged_hooks_override_the_windows_command() -> None:
-    hooks = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))["hooks"]
-    windows_command = (
-        'uv run --no-project python -c "import os,runpy,sys;'
-        "sys.argv=['turn_journal.py','capture'];"
-        "runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'skills','remember',"
-        "'scripts','turn_journal.py'),run_name='__main__')\""
+def test_windows_hooks_capture_with_python_isolated_from_the_session(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "session project"
+    memory_root(project)
+    enable_all(project)
+    (project / "json.py").touch()
+    (project / ".python-version").write_text("0.0\n", encoding="utf-8")
+    venv = project / ".venv"
+    subprocess.run(
+        [sys.executable, "-m", "venv", "--without-pip", str(venv)],
+        check=True,
     )
+    scripts = venv / ("Scripts" if sys.platform == "win32" else "bin")
+    env = {
+        **os.environ,
+        "PATH": os.pathsep.join((str(scripts), os.environ["PATH"])),
+        "PLUGIN_ROOT": str(PLUGIN_ROOT),
+        "UV_CACHE_DIR": str(tmp_path / "uv-cache"),
+        "VIRTUAL_ENV": str(venv),
+    }
+    hooks = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))["hooks"]
+    payloads = {"Stop": stop_payload(), "SessionEnd": session_end_payload()}
 
-    for event in ("Stop", "SessionEnd"):
-        assert hooks[event][0]["hooks"][0]["commandWindows"] == windows_command
+    for event, payload in payloads.items():
+        command = shlex.split(hooks[event][0]["hooks"][0]["commandWindows"])
+        assert command[0] == "uv"
+        probe = subprocess.run(
+            [
+                *command[:-1],
+                "import importlib.util,sys;"
+                "print(sys.executable);"
+                "print(sys.prefix);"
+                "print(sys.base_prefix);"
+                "print(importlib.util.find_spec('json').origin)",
+            ],
+            cwd=project,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        executable, prefix, base_prefix, json_module = probe.stdout.splitlines()
+        for location in (executable, prefix, base_prefix, json_module):
+            path = Path(location).absolute()
+            assert not path.is_relative_to(project)
+            assert not path.resolve().is_relative_to(project.resolve())
+
+        result = subprocess.run(
+            command,
+            input=json.dumps({**payload, "cwd": str(project)}),
+            cwd=project,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert result.stdout == result.stderr == ""
+
+    records = [
+        json.loads(path.read_text(encoding="utf-8"))
+        for path in store(project).glob("codex-*.json")
+    ]
+    assert sorted((record["kind"], record["version"]) for record in records) == [
+        ("session-end", 3),
+        ("stop", 3),
+    ]
 
 
 def test_remember_docs_describe_windows_hook_launch_and_retrust() -> None:
@@ -553,6 +610,7 @@ def test_remember_docs_describe_windows_hook_launch_and_retrust() -> None:
     )
     content = "\n".join(document.read_text(encoding="utf-8") for document in documents)
     assert "commandWindows" in content
-    assert "uv run --no-project python" in content
+    assert "`uv` on" in content and "`PATH`" in content
+    assert "isolated from the session project" in content
     assert "plugin update" in content
     assert "re-trust" in content

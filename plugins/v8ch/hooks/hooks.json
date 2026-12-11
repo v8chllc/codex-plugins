@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "python3 \"${PLUGIN_ROOT}/skills/remember/scripts/turn_journal.py\" capture",
-            "commandWindows": "uv run --no-project python -c \"import os,runpy,sys;sys.argv=['turn_journal.py','capture'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'skills','remember','scripts','turn_journal.py'),run_name='__main__')\"",
+            "commandWindows": "uv tool run --no-config --no-env-file --no-python-downloads --python \">=3.12\" python -I -c \"import os,runpy,sys;sys.argv=['turn_journal.py','capture'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'skills','remember','scripts','turn_journal.py'),run_name='__main__')\"",
             "timeout": 5
           }
         ]
@@ -18,7 +18,7 @@
           {
             "type": "command",
             "command": "python3 \"${PLUGIN_ROOT}/skills/remember/scripts/turn_journal.py\" capture",
-            "commandWindows": "uv run --no-project python -c \"import os,runpy,sys;sys.argv=['turn_journal.py','capture'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'skills','remember','scripts','turn_journal.py'),run_name='__main__')\"",
+            "commandWindows": "uv tool run --no-config --no-env-file --no-python-downloads --python \">=3.12\" python -I -c \"import os,runpy,sys;sys.argv=['turn_journal.py','capture'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'skills','remember','scripts','turn_journal.py'),run_name='__main__')\"",
             "timeout": 3
           }
         ]
