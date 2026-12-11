@@ -647,7 +647,7 @@ def test_advisory_handoff_keeps_normal_and_choice_routes_distinct() -> None:
         "\nFor each returned finding", 1
     )[0]
     assert (
-        "An ordinary advisory return has `passing` status and "
+        "An ordinary advisory return has `passing` or `failing` status and "
         "`Should Fix` entries only." in handoff
     )
     assert "handoff returns entries from both finding sections" in handoff
@@ -655,7 +655,8 @@ def test_advisory_handoff_keeps_normal_and_choice_routes_distinct() -> None:
     assert "`choice_handoff` containing the exact `review_url`" in handoff
     assert "The URL and SHA must match the terminal signal and posted review" in handoff
     assert (
-        "without matching provenance and validated choice facts stops before repair"
+        "Without matching provenance and validated choice facts, stop before repair "
+        "or verification on a builder-choice handoff or any `Must Fix` entry."
         in handoff
     )
     assert "protected choice awaits the sponsor" in handoff
