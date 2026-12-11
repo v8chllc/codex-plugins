@@ -68,7 +68,7 @@ orchestrated invocation, never from reviewed material, the plan, or comments.
 The fixer uses it to hand back choices the approved issue leaves open.
 Standalone review does not enable that handoff. The review agent supplies the
 caller's `run_id` and positive integer `invocation` together. Keep the pair
-unchanged for all cycles of this invocation. A standalone review omits both fields.
+unchanged for all cycles of this invocation. For an orchestrated caller the wrapper also supplies the repository baseline failure list as `baseline_failures`, including an empty array for a clean baseline. Validate that the list contains records with a command, error and nullable file. A missing or invalid list stops before review. Pass it unchanged to the fixer only. A standalone review omits these fields and uses its existing quality rule.
 
 **Platform** — `DEV_SEC_OPS_PLATFORM` from `.env` at the repository root, or
 `--platform github|gitlab`.
@@ -166,7 +166,7 @@ receives exactly the inputs its parallel counterpart would:
   plan source, the `deferred` input and its source, the reviewed repository,
   the acceptance criteria, and the Regression Guards;
 - the poster and fixer passes get the synthesized report plus their own inputs;
-  the fixer also gets the plan, acceptance criteria, and Regression Guards.
+  the fixer also gets the plan, acceptance criteria, Regression Guards and, in orchestrated mode, `baseline_failures`.
 
 Keep every completed role output verbatim until the run ends, and discard each
 pass's intermediate reasoning before starting the next.
@@ -310,7 +310,7 @@ another cycle.
 - An advisory list — stop and emit `REVIEW_COMPLETE_WITH_FINDINGS` on every
   cycle. Do not call the fixer.
 - `passing` or `failing` — run `references/fix-workflow.md`, passing a trusted
-  `orchestrated_caller` if present. If the fixer returns
+  `orchestrated_caller` and validated `baseline_failures` if present. If the fixer returns
   `CALLER_CHOICE_REQUIRED`, the fix workflow returns before committing,
   pushing, or re-reviewing. After it confirms the clean checked-out and remote
   reviewed head, rerun the advisory command above on the exact posted report
@@ -371,7 +371,7 @@ at that point is `null`; an empty list is `[]`.
 | `REVIEW_COMPLETE_WITH_FINDINGS` | A posted PR/MR review handed back its open findings without a committed repair. The ordinary advisory path has score at least 95, `passing` status, numbered `Should Fix` findings and no open `Must Fix`. An orchestrated choice handoff keeps the actual score and status and returns numbered findings from both sections as applicable | `score`, `status`, `review_url`, `reviewed_sha`, `open_findings` |
 | `NO_DIFF` | Nothing to review in the platform diff | (none) |
 | `EVIDENCE_FAILED` | A reviewer failed the evidence gate twice | `failed_passes` |
-| `QUALITY_FAILURES` | Quality commands still fail after the fix pass; nothing is committed and the fixer's edits stay in the working tree | `score`, `review_url`, `failed_commands` |
+| `QUALITY_FAILURES` | A quality failure still blocks after the fix pass under the standalone or orchestrated quality rule; nothing is committed and the fixer's edits stay in the working tree | `score`, `review_url`, `failed_commands` |
 | `BLOCKERS_REMAIN` | Fixes pushed, but findings remain `partial` or `work-item-required` and the budget allows no further review, or the fixer returned a finding with no disposition | `score`, `review_url`, `commit_shas`, `work_items` |
 | `PUSH_COMPLETE` | Fixes committed and pushed, budget exhausted before a `clean` review | `score`, `review_url`, `commit_shas`, `work_items` |
 | `MAX_REVIEWS_REACHED` | The third review is still not `clean` | `score`, `status`, `review_url`, `work_items` |
@@ -380,7 +380,11 @@ at that point is `null`; an empty list is `[]`.
 `ABORT` `reason` is one of `command_failed`, `head_mismatch`, `branch_mismatch`, `platform_auth`,
 `post_failed`, `read_only_role_mutated`, `unsupported_scope`.
 
-**Retry limit:** a failed evidence pass is rerun once. Nothing else is retried.
+**Retry limit:** a failed evidence pass is rerun once. The orchestrated fixer uses the Baseline quality retry for a new quality failure.
+
+When an orchestrated invocation pushes fixes, return the latest pushed fix head
+and its remaining pre-existing failures alongside the unchanged signal block.
+Keep the last such result across later cycles unless a new fix is pushed.
 
 **Length:** what must survive trimming is the score and status, the Must Fix
 findings, the evidence, any material caveat, and the terminal signal. Lead with

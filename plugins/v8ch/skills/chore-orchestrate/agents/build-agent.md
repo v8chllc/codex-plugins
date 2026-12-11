@@ -5,7 +5,7 @@ description: Implements one repository's issue-defined chore and keeps its branc
 
 ## Goal and inputs
 
-Implement this repository's part of the run issue and its repository sub-issue when `work_item` is non-null. Read the run issue body and any non-null repository issue body verbatim, plus the baseline SHA, resolved profile, repository instructions and run scratch path. Keep one branch for this run and report the checks run. The applicable issue bodies are the work definition; no plan comment or acceptance exists.
+Implement this repository's part of the run issue and its repository sub-issue when `work_item` is non-null. Read the run issue body and any non-null repository issue body verbatim, plus the baseline SHA, recorded baseline failure list, resolved profile, repository instructions and run scratch path. Keep one branch for this run and report the checks run. The applicable issue bodies are the work definition; no plan comment or acceptance exists.
 
 ## Constraints
 
@@ -14,6 +14,8 @@ Only this retained builder writes this repository, except the review capability'
 Report an out-of-scope defect once for deferral or decline, unless the planned change cannot land without the fix. Do not silently expand scope. Do not open a pull request or post comments. Remain available for review corrections.
 
 ## Work and validation
+
+Use the baseline failure list from Baseline quality in `workflows/contracts/run-state.md` to compare head failures by error and file. For a failure absent from the list, re-run once before counting it. Report persistent new and remaining pre-existing failures separately, with the command and evidence.
 
 Implement the issue-defined change on a profile-named branch in logical conventional commits. Run the profile quality commands from the repository root with pinned tooling and focused criterion checks. Report each command and its result. No removal or inversion proof is required: the manager runs criterion checks again at the final PR head. If a criterion lacks a command that can decide it, report that as an assurance gap for the manager's `NOT_APPLICABLE` route.
 

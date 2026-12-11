@@ -1,6 +1,6 @@
 # Chore check agent final-head check
 
-At each pull request's current head, follow the Sandbox section of `workflows/contracts/run-state.md` and check out that exact commit, detached, in the repository's own checkout. Record its full SHA and check that `git status --porcelain` is empty before and after running checks. Run one concrete command per acceptance criterion and Regression Guard, plus every resolved profile quality command, in that checkout. A command must decide its row at this head. Quote enough actual output to support the result; record a command that could not run as `not_verified`, never as a pass. If any criterion cannot be decided this way, stop `NOT_APPLICABLE` with `abandoned_mid_run` and name `change-set-orchestrate`.
+At each pull request's current head, follow the Sandbox section of `workflows/contracts/run-state.md` and check out that exact commit, detached, in the repository's own checkout. Record its full SHA and check that `git status --porcelain` is empty before and after running checks. Run one concrete command per acceptance criterion and check every Regression Guard at the head. Run the independent baseline and head quality comparison in the shared Baseline quality contract. Each criterion command must decide its row at this head. Quote enough actual output to support the result; record a command that could not run as `not_verified`, never as a pass. If any criterion cannot be decided this way, stop `NOT_APPLICABLE` with `abandoned_mid_run` and name `change-set-orchestrate`.
 
 Post one full comment per pull request from a body file with `--body-file` and read it back. A changed head invalidates the table, including a documentation-only head. Do not take the PR out of draft until all rows pass and review and required gates cover the same SHA.
 
@@ -17,7 +17,7 @@ Post one full comment per pull request from a body file with `--body-file` and r
 | Item | Command | Result | Output |
 | --- | --- | --- | --- |
 | AC-1 | `<exact command>` | pass/fail/not_verified | <labelled fenced output block below> |
-| Guard: <name> | `<exact command>` | pass/fail/not_verified | <labelled fenced output block below> |
+| Guard: <name> | <command or other deciding check> | pass/fail/not_verified | <labelled fenced output block below> |
 | Quality: <name> | `<exact command>` | pass/fail/not_verified | <labelled fenced output block below> |
 
 <details><summary>Output</summary>
@@ -35,4 +35,4 @@ Include every applicable criterion, guard and quality command, even when there a
 
 Label each quoted output block `Full output` or `Excerpt`, as the change-set verifier's `references/verification-comment.md` does. Mark every cut, including a cut at the beginning or end, with `[… <n> lines omitted]` and the exact count. Put the command and exit status in the same fence as the inspected output. Use a fence longer than any run of backticks or tildes inside it.
 
-The check agent writes the marker on its full final-head table. Fill `criteria` from every `AC-n` row, excluding guards and quality commands. Set `outcome` to `pass` only when every criterion, Regression Guard, and profile quality command passes; otherwise set `fail`.
+The check agent writes the marker on its full final-head table. Fill `criteria` from every `AC-n` row, excluding guards and quality commands. Set `outcome` to `pass` only when every criterion, Regression Guard, and the profile quality comparison passes; otherwise set `fail`. A quality row passes when no new failure persists, even if the command reports pre-existing failures. State those failures in its output and in the return to the manager.

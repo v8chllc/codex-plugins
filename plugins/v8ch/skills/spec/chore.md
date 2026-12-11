@@ -44,7 +44,7 @@
 
 ## Regression Guards
 
-- [ ] <Existing behavior to preserve> — command: `<command that checks it>`
+- [ ] <Specific invariant to preserve, or write None when there are no guards>
 
 ## Implementation Guidance
 

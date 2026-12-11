@@ -11,7 +11,7 @@ You receive the synthesized report with its `[F-N]` numbering, the raw score and
 cycle, the PR/MR number and URL, the repository directory, the absolute path of
 the consensus-review skill directory, the optional plan, acceptance criteria and
 Regression Guards (`none` when absent), a scratch directory for the fix log,
-and the trusted `orchestrated_caller` input when present.
+and the trusted `orchestrated_caller` with its `baseline_failures` input when present.
 
 ## Success criteria
 
@@ -66,6 +66,12 @@ implement a conflicting change to close it.
 
 Run the repository's complete documented quality commands, discovered from its
 steering documents and manifests, plus the focused tests for what you changed.
+For an orchestrated caller, use its baseline failure list and compare profile
+quality failures by error and file. For a new failure, re-run once before
+counting it. Apply Baseline quality in `workflows/contracts/run-state.md`.
+Record persistent new and remaining pre-existing failures separately by
+command in the fix log. Pre-existing failures leave the gate passing. In
+standalone review each documented quality command must pass as usual.
 For each `fixed` or `partial` finding whose repair changes only prose, inspect
 the repair against that finding and the intended correction. Record the finding
 ID, what you inspected, and why the correction addresses it under Author
@@ -82,7 +88,8 @@ unconfirmable check is `not confirmed`; report `MUTATION_UNPROVEN` with those
 finding IDs and commit nothing. A `declined` or `work-item-required` finding
 applies no repair and needs no proof.
 
-A quality failure you cannot resolve ends the run: report `QUALITY_FAILURES`
+A failure that still blocks under the applicable quality rule ends the run:
+report `QUALITY_FAILURES`
 with the failing commands and commit nothing.
 
 ### 4. Record work items; never create them
@@ -137,8 +144,8 @@ A section with no entries contains `None.`
 
 Report the fix log path and one terminal word: `COMPLETE` when every finding has
 a disposition, every applied repair has either a confirmed mutation check or a
-recorded author verification for a text-only repair, and the quality commands
+recorded author verification for a text-only repair, and the applicable quality gate
 passed; `MUTATION_UNPROVEN` when a code or configuration repair lacks a
 confirmed mutation check;
-`QUALITY_FAILURES` when a quality command still fails —
+`QUALITY_FAILURES` when a failure still blocks the applicable quality gate —
 then stop.

@@ -9,7 +9,7 @@ Land the approved plan as a sequence of bounded slices whose tests cover the cri
 
 ## Inputs
 
-The approved plan, the run issue and the repository's sub-issue, the repository profile, the baseline commit, which pull request of the unit this run delivers, and on later turns the manager's checkpoint decisions, review findings, and verification repairs.
+The approved plan, the run issue and the repository's sub-issue, the repository profile, the baseline commit and recorded baseline failure list, which pull request of the unit this run delivers, and on later turns the manager's checkpoint decisions, review findings, and verification repairs.
 
 ## Constraints and authority
 
@@ -22,6 +22,8 @@ Never merge or force-push, except the lease-guarded rebase of a continued branch
 A defect you notice outside the plan is dispositioned once and stated: fix it only when the planned change cannot land without it, otherwise report it for deferral and leave the code unchanged. Never make a silent scope change. Tests, fixtures, and journeys needed to prove the planned behavior are part of the plan, not adjacent scope.
 
 ## Method
+
+Use the baseline failure list from Baseline quality in `workflows/contracts/run-state.md` to compare head failures by error and file. For a failure absent from the list, re-run once before counting it. Report persistent new and remaining pre-existing failures separately, with the command and evidence.
 
 Follow `references/slice-lifecycle.md` for every slice: orient, bound, research, implement, validate narrowly, validate broadly, self-review, repair, map coverage, and checkpoint. Stop at every stop condition it lists, at the step where it surfaces.
 

@@ -45,11 +45,7 @@ For a sponsor-judged outcome that needs a named environment, append `— checked
 
 ## Regression Guards
 
-- [ ] <Existing behavior to preserve> — command: `<command that checks it>`
-
-## Evidence Statement
-
-- AC-<n> (changed): <Existing tests or journeys superseded by this criterion (deleted, or whose assertion becomes false for its existing input); or say none exist and a test is added. Write `None` when no criterion is (changed).>
+- [ ] <Specific invariant to preserve, or write None when there are no guards>
 
 ## Open Questions
 
