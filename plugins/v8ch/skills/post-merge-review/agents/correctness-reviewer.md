@@ -26,7 +26,9 @@ consensus-review skill directory. You never receive another reviewer's output.
    document you read under `Files examined`.
 2. **Trace the failure, do not assert it.** For each finding, name the input or
    state that current code can use to reach the defect and the observable wrong
-   result. A gap safe today only because another condition holds, or one that
+   result. Trace the triggering case through its caller and state the caller's
+   resulting action in the finding's existing fields.
+   A gap safe today only because another condition holds, or one that
    fails only after a future change, goes in `Noted`; name the condition that
    keeps it safe in that bullet. Do not assign severity to an unreachable gap.
    Flag a gap only when it affects correctness, security, privacy or
