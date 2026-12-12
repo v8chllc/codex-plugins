@@ -280,6 +280,10 @@ On Windows, both bundled hooks use `commandWindows` to launch through
 user to verify the current definitions with `/hooks` before enabling either
 channel. After a plugin update changes the bundled hooks, the user must
 re-trust them in `/hooks`.
+Under `cmd.exe`, the default search checks the session project directory before
+`PATH` and can run a project-supplied `uv` executable in place of the one on
+`PATH`, so set the Windows user environment variable
+`NoDefaultCurrentDirectoryInExePath` to disable that current-directory search.
 
 ### `$remember hook enable <channel>`
 

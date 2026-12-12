@@ -16,6 +16,10 @@ On Windows, the bundled hooks use `commandWindows` to launch through
 `uv tool run` with Python isolated from the session project. Put `uv` on
 `PATH` and make an installed Python 3.12 or newer available to uv.
 After a plugin update changes the bundled hooks, re-trust them in `/hooks`.
+Under `cmd.exe`, the default search checks the session project directory before
+`PATH` and can run a project-supplied `uv` executable in place of the one on
+`PATH`, so set the Windows user environment variable
+`NoDefaultCurrentDirectoryInExePath` to disable that current-directory search.
 
 ### Record format
 
