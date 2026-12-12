@@ -39,6 +39,11 @@ still govern approved fixes and scope changes.
 
 `fixed`, `declined`, `partial`, or `work-item-required`. The finding under
 repair must close; calling it adjacent never defers it.
+For a multi-instance finding, check every instance in its `**Location:**`
+field. Mark it `fixed` only when every listed instance is closed and the
+finding meets the proof rules below, applied once per finding. Mark it
+`partial` when a repair leaves any listed instance open and name every
+remaining instance in the disposition.
 The report's `Noted` list is outside the finding set: do not disposition or fix
 its entries unless the sponsor separately requests them.
 

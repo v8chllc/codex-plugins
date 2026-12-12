@@ -43,6 +43,11 @@ consensus-review skill directory. You never receive another reviewer's output.
    construction, secret handling, and error paths that swallow failures.
 5. **Review only changed files.** Read surrounding code freely for context.
    Report on unchanged code only when the diff breaks it.
+   For each defect you report, search the diff under review for other instances
+   of the same defect. Search changed lines and include unchanged code only
+   when the diff breaks it. Confirm each instance and report one finding for
+   the defect. List every confirmed instance in its `**Location:**` field as
+   repository-relative `path:line` entries separated by semicolons.
 6. **Skip files that are not hand-authored source**, and do not report on them:
    - **Generated files**, recognized by a generated-file header, a
      `linguist-generated` or `-diff` attribute in `.gitattributes`, or a path the

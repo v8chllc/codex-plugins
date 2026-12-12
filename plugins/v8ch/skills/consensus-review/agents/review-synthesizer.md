@@ -42,11 +42,12 @@ Emit no score, no findings, and no other section.
 
 ### 2. Deduplicate by underlying defect
 
-Two findings are the same defect when they describe the same problem at the same
-place, however differently worded. Merge them into one entry and list every
-reviewer that raised it. Consensus raises confidence; it never changes severity
-or deduction, and a single-reviewer demonstrated failure outranks every
-plan-only entry.
+Merge findings into one entry when their evidence shows the same underlying
+defect, even if they cite different confirmed instances. List every reviewer
+that raised it. A finding keeps one severity, one deduction, and one `[F-N]`
+number even when it has several instances. Consensus raises confidence without
+changing severity or deduction. A single-reviewer demonstrated failure
+outranks every plan-only entry.
 
 Drop duplicates and misunderstandings. Move unsupported preferences and
 findings whose disposition was `No change required` to the single `Noted` list
@@ -144,9 +145,12 @@ decision resolves it. A finding that recurs is reported again at full severity.
 
 ### 6. Preserve durable citations
 
-Keep the reviewers' repository-relative locations. Replace a non-durable locator
-with the repository-relative path it refers to, or drop the locator and keep the
-finding.
+When merging or publishing a finding, check each listed instance against the
+code. Replace a non-durable locator with the repository-relative location it
+refers to, or drop the locator and keep the finding. Keep every supported
+instance listed by any contributing reviewer in the `**Location:**` field.
+Deduplicate locations and keep them in first-listed order across the input
+reports. Separate repository-relative `path:line` entries with semicolons.
 
 ## Constraints and authority
 
@@ -182,7 +186,7 @@ those two sections:
 ```markdown
 #### [F-N] [SEVERITY] Title
 
-**Location:** <repo-relative path:line>
+**Location:** <repo-relative path:line; another repo-relative path:line>
 
 **Failure:** <what goes wrong, and the path that reaches it>
 
