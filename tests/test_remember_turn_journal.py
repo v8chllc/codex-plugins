@@ -614,3 +614,20 @@ def test_remember_docs_describe_windows_hook_launch_and_retrust() -> None:
     assert "isolated from the session project" in content
     assert "plugin update" in content
     assert "re-trust" in content
+
+
+@pytest.mark.parametrize("document", ["SKILL.md", "references/lifecycle-segments.md"])
+def test_remember_windows_docs_warn_about_current_directory_search(
+    document: str,
+) -> None:
+    path = PLUGIN_ROOT / "skills" / "remember" / document
+    paragraphs = path.read_text(encoding="utf-8").split("\n\n")
+    windows_note = next(note for note in paragraphs if note.startswith("On Windows,"))
+    content = " ".join(windows_note.split())
+    assert (
+        "Under `cmd.exe`, the default search checks the session project directory "
+        "before `PATH` and can run a project-supplied `uv` executable in place of "
+        "the one on `PATH`, so set the Windows user environment variable "
+        "`NoDefaultCurrentDirectoryInExePath` to disable that current-directory "
+        "search."
+    ) in content
