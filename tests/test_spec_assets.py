@@ -186,7 +186,7 @@ def test_skill_defines_spec_set_generation_and_verification() -> None:
         "byte-for-byte, whitespace",
         "Do not create tracking items",
         "Never reconcile or normalize",
-        "one tracking item per target repository",
+        "one issue per target repository whose `tracking` is `required`",
     )
     for guidance in required_guidance:
         assert guidance in normalized_skill
@@ -333,7 +333,7 @@ def test_sponsor_judgement_form_pair_and_route() -> None:
     assert form in skill
     assert f"{form} {checked_on}" in skill
     assert "hardware, purchases, push notifications, or a physical device" in skill
-    assert "verifier checks only the pair for this form" in skill
+    assert "named environment replaces the reachability check for this form" in skill
     assert "in place of a deciding check" in skill
     assert (
         "a separate criterion whose check decides the part that can be automated"
@@ -351,7 +351,7 @@ def test_sponsor_judgement_form_pair_and_route() -> None:
     assert checked_on not in _read("chore.md")
 
 
-def test_sponsor_judgement_completeness_and_review_contract() -> None:
+def test_sponsor_judgement_completeness_and_review_timing() -> None:
     skill = " ".join(_read("SKILL.md").split())
     for phrase in (
         "reject an empty or missing question",
@@ -360,13 +360,13 @@ def test_sponsor_judgement_completeness_and_review_contract() -> None:
         "differs from the sponsor-judged AC",
         "has an outcome a check can decide",
         "Reject sponsor-judged criteria in Chore specs",
-        "records reproduction steps at the checked head",
-        "`pending_sponsor`, never `pass`",
-        "sponsor judges them at pre-merge review outside the workflow",
+        "sponsor judges the outcome at pre-merge review",
         "A verdict is not a regression test",
         "paired criterion is the lasting guard",
     ):
         assert phrase in skill
+    assert "`pending_sponsor`" not in skill
+    assert "`pass`" not in skill
 
 
 def test_feature_plan_names_check_kinds() -> None:

@@ -31,9 +31,10 @@
 
 ## Change-set Details
 
-- Existing behavior: <Current behavior, including a bug's reproduction when relevant>
-- Intended behavior: <Observable changed behavior>
+- Existing behavior: <Current behavior. For a bug, include the symptom, reproduction, and actual behavior.>
+- Intended behavior: <Observable changed behavior, including the expected behavior for a bug fix.>
 - Compatibility constraints: <Behavior, API, data, release, or tooling contracts to preserve>
+- Regression evidence: <Tests or journeys that show which behavior the change must preserve>
 
 ## Acceptance Criteria
 
