@@ -36,12 +36,12 @@ DOCUMENTED_COMMAND_BLOCKS = [
 EXPECTED_PROFILE = {
     "tracking": "required",
     "merge_method": "rebase",
+    "required_gates": ["CI checks on the PR head SHA"],
     "review_capability": "agent-tooling-review",
     "quality_commands": QUALITY_COMMANDS,
     "release_steps": [
         "whenever a file under plugins/<name>/ changes, bump the version in "
-        "plugins/<name>/.codex-plugin/plugin.json and the literal version in "
-        "tests/test_codex_marketplace.py in the same pull request"
+        "plugins/<name>/.codex-plugin/plugin.json in the same pull request"
     ],
     "prohibited_actions": [
         "never move private vault content into this public repository "
