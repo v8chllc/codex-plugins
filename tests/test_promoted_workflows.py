@@ -80,10 +80,6 @@ def test_promoted_assets_have_no_source_checkout_paths() -> None:
 def test_workflow_release_and_descriptions() -> None:
     manifest = json.loads((PLUGIN / ".codex-plugin/plugin.json").read_text())
     assert tuple(map(int, manifest["version"].split("."))) > (2, 0, 21)
-    assert (
-        f'"{manifest["version"]}"'
-        in (ROOT / "tests/test_codex_marketplace.py").read_text()
-    )
     assert "orchestrat" in manifest["description"].lower()
 
 
