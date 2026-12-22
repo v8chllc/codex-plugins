@@ -587,6 +587,31 @@ def test_supervise_restates_pending_sponsor_question(path: Path) -> None:
     ) in text
 
 
+def test_supervise_corrective_declaration_precedes_close_out() -> None:
+    text = read(SUPERVISE)
+    entry = " ".join(
+        text.split("## Before kickoff\n", 1)[1].split("\n## ", 1)[0].split()
+    )
+    assert (
+        "When that run has a `READY_TO_MERGE` terminal snapshot, check whether "
+        "the run issue's own text declares a corrective run continuing that run's "
+        "pull requests. Match the declaration to that run's identity and pull "
+        "requests, ignoring a declaration for an earlier run. If it does, continue "
+        "with readiness and kickoff below, including the corrective-run checks. "
+        'Otherwise go directly to "Run issue close-out" before considering kickoff '
+        "or restart."
+    ) in entry
+    close_out = " ".join(
+        text.split("## Run issue close-out\n", 1)[1].split("\n## ", 1)[0].split()
+    )
+    assert (
+        "If any remain open unmerged, re-read the run issue's own text. "
+        "If it declares a corrective run continuing this snapshot's run and "
+        'pull requests, return to "Before kickoff" for the corrective run; '
+        'otherwise use the waiting-for-merge outcome in "Cadence".'
+    ) in close_out
+
+
 # --- the Claude Code port of change-set-orchestrate ---------------------------------
 #
 # The references are contracts a supervisor and a resuming manager read, so the
