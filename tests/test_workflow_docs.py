@@ -593,22 +593,33 @@ def test_supervise_corrective_declaration_precedes_close_out() -> None:
         text.split("## Before kickoff\n", 1)[1].split("\n## ", 1)[0].split()
     )
     assert (
-        "When that run has a `READY_TO_MERGE` terminal snapshot, check whether "
-        "the run issue's own text declares a corrective run continuing that run's "
-        "pull requests. Match the declaration to that run's identity and pull "
-        "requests, ignoring a declaration for an earlier run. If it does, continue "
-        "with readiness and kickoff below, including the corrective-run checks. "
-        'Otherwise go directly to "Run issue close-out" before considering kickoff '
-        "or restart."
+        "When that run has a `READY_TO_MERGE` terminal snapshot, first apply "
+        'the terminal disqualification check in step 1 of "Run issue close-out". '
+        "Read every pull request named in the snapshot from GitHub and distinguish "
+        "merged, open unmerged, and closed unmerged. An unavailable or ambiguous "
+        "result leaves the issue open; report condition 3 and the observed gap and "
+        "stop. Only when all pull requests are open unmerged, check whether the "
+        "run issue's own text declares a corrective run continuing that run's pull "
+        "requests. Match the declaration to that run's identity and pull requests, "
+        "ignoring a declaration for an earlier run. If all pull requests are open "
+        "unmerged and the declaration matches, continue with readiness and kickoff "
+        'below, including the corrective-run checks. Otherwise go directly to "Run '
+        'issue close-out" before considering kickoff or restart.'
     ) in entry
     close_out = " ".join(
         text.split("## Run issue close-out\n", 1)[1].split("\n## ", 1)[0].split()
     )
     assert (
-        "If any remain open unmerged, re-read the run issue's own text. "
-        "If it declares a corrective run continuing this snapshot's run and "
-        'pull requests, return to "Before kickoff" for the corrective run; '
-        'otherwise use the waiting-for-merge outcome in "Cadence".'
+        "An unavailable or ambiguous result leaves the issue open; report "
+        "condition 3 and the observed gap and stop. If one is closed unmerged, "
+        "report condition 3 with the pull request URL and state to the sponsor, "
+        "record the disqualification in the findings file, and stop. If any "
+        "remain open unmerged, re-read the run issue's own text. If all pull "
+        "requests are open unmerged and it declares a corrective run continuing "
+        "this snapshot's run and pull requests, "
+        'return to "Before kickoff" '
+        "for the corrective run; otherwise use the waiting-for-merge outcome "
+        'in "Cadence". 3. When all are merged, read all pages'
     ) in close_out
 
 
