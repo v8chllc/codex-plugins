@@ -53,10 +53,10 @@ invoke the skill or what you report.
 
 Stop after the report. A cycle whose comment did not post, or an invocation that ended without a signal, is reported as it is. Never run the skill a second time, retry with different input, or write a review yourself. An invocation still running is not a result: wait for it before reporting.
 
-## Agent tooling review
+## Severity review
 
-When the profile selects `agent-tooling-review`, follow
-`workflows/contracts/agent-tooling-review-loop.md` and invoke the loaded skill in
+When the profile selects `agent-tooling-review` or `content-review`, follow
+`workflows/contracts/severity-review-loop.md` and invoke the selected loaded skill (`agent-tooling-review` or `content-review`) in
 orchestrated mode for exactly one recovered cycle. Before invoking, confirm
 local and pull request heads equal the supplied full SHA, the prepared plan
 file is readable, and the recovered cycle matches the caller's cycle. The

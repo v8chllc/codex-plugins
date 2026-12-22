@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / "plugins/v8ch"
 SKILLS = (
     "agent-tooling-review",
+    "content-review",
     "change-set-orchestrate",
     "chore-orchestrate",
     "feature-orchestrate",
@@ -17,7 +18,7 @@ SKILLS = (
     "spike-orchestrate",
 )
 CONTRACTS = (
-    "agent-tooling-review-loop.md",
+    "severity-review-loop.md",
     "finding-policy.md",
     "profile-template.md",
     "repository-profile.md",
