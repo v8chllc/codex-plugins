@@ -53,8 +53,8 @@ not a marker validation rule.
 When the target is a run issue, read its current state before starting or
 resuming supervision. If already closed, stop without making changes. Read
 the latest run's record and terminal snapshot. When that run has a
-`READY_TO_MERGE` terminal snapshot and its retrospective is posted, go directly
-to "Run issue close-out" before considering kickoff or restart.
+`READY_TO_MERGE` terminal snapshot, go directly to "Run issue close-out"
+before considering kickoff or restart.
 
 A run needs a run issue in the coordination repository — the
 `coordination_repository` field of the workspace or repository profile — with a
@@ -213,10 +213,12 @@ ending the turn.
 Two consecutive quiet ticks past `quiet_until` with no phase change is a stall
 signal (rule I-8), not a reason to keep ticking faster.
 
-Apply "Readiness fixes and restart" to a readiness or resolve stop before ending supervision. For any other terminal outcome, the run is over when a terminal
-snapshot and a retrospective for the current `run_id` are both on the run issue.
-Report the outcome and hand over the findings. For `READY_TO_MERGE`, go to
-"Run issue close-out"; otherwise stop watching as before.
+Apply "Readiness fixes and restart" to a readiness or resolve stop before ending supervision. For `READY_TO_MERGE`, report the terminal outcome and go to
+"Run issue close-out" once the terminal snapshot for the current `run_id` is
+posted. Hand over the findings, including retrospective follow-ups when the
+retrospective is available. For other terminal outcomes, stop watching once
+the terminal snapshot and retrospective are both posted; report the outcome
+and hand over the findings as before.
 
 When "Run issue close-out" finds pull requests still open and unmerged,
 stop watching without any close action. Tell the sponsor that close-out
@@ -252,12 +254,13 @@ The close-out comment is not a run record. The run-state rule that only the retr
 - It never edits an issue's body.
 - It never merges.
 - An issue already closed is left as it is.
-- Two agents may both apply the rule to the same run issue. The second one finds condition 1 failing and does nothing further.
+- Two agents may both apply the rule to the same run issue. An agent that checks after the issue is closed finds condition 1 failing and does nothing further. Agents that check at the same moment may each post the close-out comment; an identical duplicate comment is acceptable, and only one close takes effect.
 <!-- contract:end run-issue-close-out -->
 
 Apply the following procedure only for a run issue with a `READY_TO_MERGE`
-terminal snapshot and its retrospective. Use the latest run's identity from
-the issue, not an earlier snapshot if a newer run has begun.
+terminal snapshot. Use the latest run's identity from the issue, not an
+earlier snapshot if a newer run has begun. The retrospective is not a
+close-out prerequisite.
 
 1. Read the run issue's state and latest run records again; if already closed,
    stop without making changes. If the latest run is no longer the run being
@@ -400,7 +403,7 @@ Hand the file to the sponsor when the run ends, grouped by owner. Never post it
 into the run. Route confirmed, routine deferred work under the bounded filing
 procedure above; bring unresolved decisions to the sponsor.
 
-At that handover, read the run's retrospective. For each `Adopt` or `Revise`
+At that handover, read the run's retrospective when available. For each `Adopt` or `Revise`
 observation, add an entry to a `Retrospective follow-ups` section of the
 findings file. Each entry gives the observation, its owner and future check,
 and the proposed home for that check, with a reason. The home is one of three:
