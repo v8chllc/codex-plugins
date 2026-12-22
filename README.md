@@ -46,6 +46,7 @@ The `v8ch` plugin includes `consensus-review`, `post-merge-review`, `remember`,
 - `feature-orchestrate` — added behavior across participating repositories.
 - `spike-orchestrate` — independently checked findings before specification.
 - `agent-tooling-review` — skills, agents and tooling review.
+- `content-review` — written-content review.
 - `supervise` — supervision of another agent’s orchestrated run.
 
 The orchestrators, `supervise` and `post-merge-review` are intended for sandboxed environments only. A sandbox is a workspace set aside for agent runs, with its own checkouts, env files, local services and databases. Runs use all of it without asking, may reset or delete its databases, and put nothing back, so keep nothing there that you need.

@@ -15,13 +15,13 @@ Under `consensus-review`, pass top-level `orchestrated_caller: chore-orchestrate
 
 Return the capability's terminal result, review comment URL, reviewed SHA, any fix SHA and open finding IDs unchanged. Forward the orchestrated fixer's quality comparison at its latest pushed fix head alongside the native signal. The manager applies `workflows/contracts/finding-policy.md` and routes corrections to the retained builder.
 
-## Agent tooling review
+## Severity review
 
-For `agent-tooling-review`, require the prepared readable plan file and
+For `agent-tooling-review` or `content-review`, require the prepared readable plan file and
 `plan_source` as for `consensus-review`, plus the caller's recovered cycle number.
 Confirm the local and remote PR head still match the prepared SHA immediately
-before invoking the loaded skill in orchestrated mode. Invoke it for one cycle
+before invoking the selected loaded skill (`agent-tooling-review` or `content-review`) in orchestrated mode. Invoke it for one cycle
 only; return its terminal signal, status, report URL and reviewed SHA unchanged.
 Never run its loop here or dispatch the builder. The manager owns the loop in
-`workflows/contracts/agent-tooling-review-loop.md`. A missing capability, unreadable input,
+`workflows/contracts/severity-review-loop.md`. A missing capability, unreadable input,
 head/cycle mismatch or failed post is an invocation failure, never a clean review.
